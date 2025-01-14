@@ -10,14 +10,14 @@ You will need to download and extract the desired FHIR schema XSD's yourself pri
 
 ### FHIR Links
 
-| Version         | Documentation                         | Schema Download                                 |
-|-----------------|---------------------------------------|-------------------------------------------------|
-| DSTU1 (v0.0.82) | https://hl7.org/fhir/DSTU1/index.html | https://hl7.org/fhir/DSTU1/fhir-all-xsd.zip     |
-| DSTU2 (v1.0.2)  | https://hl7.org/fhir/DSTU2/index.html | https://hl7.org/fhir/DSTU2/fhir-codegen-xsd.zip |
-| STU3  (v3.0.2)  | https://hl7.org/fhir/STU3/index.html  | https://hl7.org/fhir/STU3/fhir-codegen-xsd.zip  |
-| R4    (v4.0.1)  | https://hl7.org/fhir/R4/index.html    | https://hl7.org/fhir/R4/fhir-codegen-xsd.zip    |
-| R4B   (v4.3.0)  | https://hl7.org/fhir/R4B/index.html   | https://hl7.org/fhir/R4B/fhir-codegen-xsd.zip   |
-| R5    (v5.0.0)  | https://hl7.org/fhir/R5/index.html    | https://hl7.org/fhir/R5/fhir-codegen-xsd.zip    |
+| Version           | Documentation                         | Schema Download                                 |
+|-------------------|---------------------------------------|-------------------------------------------------|
+| `DSTU1 (v0.0.82)` | https://hl7.org/fhir/DSTU1/index.html | https://hl7.org/fhir/DSTU1/fhir-all-xsd.zip     |
+| `DSTU2 (v1.0.2)`  | https://hl7.org/fhir/DSTU2/index.html | https://hl7.org/fhir/DSTU2/fhir-codegen-xsd.zip |
+| `STU3  (v3.0.2)`  | https://hl7.org/fhir/STU3/index.html  | https://hl7.org/fhir/STU3/fhir-codegen-xsd.zip  |
+| `R4    (v4.0.1)`  | https://hl7.org/fhir/R4/index.html    | https://hl7.org/fhir/R4/fhir-codegen-xsd.zip    |
+| `R4B   (v4.3.0)`  | https://hl7.org/fhir/R4B/index.html   | https://hl7.org/fhir/R4B/fhir-codegen-xsd.zip   |
+| `R5    (v5.0.0)`  | https://hl7.org/fhir/R5/index.html    | https://hl7.org/fhir/R5/fhir-codegen-xsd.zip    |
 
 You can include as many versions as you wish when running the generator, including multiple copies of the same version with different configuration / naming, if you wish.
 
