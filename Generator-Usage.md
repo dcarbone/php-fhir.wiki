@@ -74,13 +74,13 @@ $root_namespace = 'set the desired root namespace here';
 $version_config = [
   [
     'name' => 'R4',
-    'namespace' => 'Versions\R4',
+    'namespace' => 'Versions\\R4',
     'schemaPath' => 'set path to extracted R4 schema .xsd files here',
   ],
   [
     'name' => 'R5',
-    'namespace' => 'Versions\R5',
-    'schemaPath' = 'set path to extracted R5 schema .xsd files here',
+    'namespace' => 'Versions\\R5',
+    'schemaPath' => 'set path to extracted R5 schema .xsd files here',
   ],
 ];
 
