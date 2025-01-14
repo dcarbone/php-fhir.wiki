@@ -1,5 +1,3 @@
-## UNDER CONSTRUCTION
-
 Tools for modeling and interacting with FHIR data and API servers.
 
 # Support Matrix
