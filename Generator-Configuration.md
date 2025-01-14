@@ -11,7 +11,7 @@ This page describes the configuration options for the code generator itself.
 
 The `versions` configuration key must be defined as either an array of associative arrays, or an array of objects.
 
-## Version Configuration Options
+## Options
 
 These options are used when generating code for a particular FHIR version.
 
@@ -22,7 +22,7 @@ These options are used when generating code for a particular FHIR version.
 | `schemaPath`    | string | (Required) Fully qualified path to directory containing version schema `.xsd` files.  The generator does NOT recurse into sub-directories. |
 | `defaultConfig` | object | (Optional) Default configuration options for the generated code.  These options may be overridden at runtime. |
 
-## Version Default Configuration Options
+## Default Configuration
 
 These options are set as the defaults for a particular generated version's code.  They may be overridden at runtime when using the code.
 
