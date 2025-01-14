@@ -1,11 +1,11 @@
 This page describes the configuration options for the code generator itself.
 
-| Option          | Type     | Description |
-|-----------------|----------|-------------|
-| `outputPath`    | boolean  | (Required) Root output directory for all generated code. |
-| `rootNamespace` | boolean  | (Required) Root namespace for all generated code. |
-| `versions`      | iterable | (Required) Configuration of each version you wish to generate |
-| `libxmlOpts`    | int      | (Optional) Option mask of [libxml options](https://www.php.net/manual/en/libxml.constants.php) to use when parsing version schema `.xsd` files. |
+| Option          | Type                      | Description |
+|-----------------|---------------------------|-------------|
+| `outputPath`    | boolean                   | (Required) Root output directory for all generated code. |
+| `rootNamespace` | boolean                   | (Required) Root namespace for all generated code. |
+| `versions`      | iterable of assoc. arrays | (Required) Configuration of each version you wish to generate |
+| `libxmlOpts`    | int                       | (Optional) Option mask of [libxml options](https://www.php.net/manual/en/libxml.constants.php) to use when parsing version schema `.xsd` files. |
 
 # Version Configuration
 
@@ -15,18 +15,37 @@ The `versions` configuration key must be defined as either an array of associati
 
 These options are used when generating code for a particular FHIR version.
 
-| Option          | Type   | Description |
-|-----------------|--------|-------------|
-| `name`          | string | (Required) Unique name for version. |
-| `namespace`     | string | (Required) Namespace for version.  This is nested UNDER the `rootNamespace` value. |
-| `schemaPath`    | string | (Required) Fully qualified path to directory containing version schema `.xsd` files.  The generator does NOT recurse into sub-directories. |
-| `defaultConfig` | object | (Optional) Default configuration options for the generated code.  These options may be overridden at runtime. |
+| Option          | Type         | Description |
+|-----------------|--------------|-------------|
+| `name`          | string       | (Required) Unique name for version. |
+| `namespace`     | string       | (Required) Namespace for version.  This is nested UNDER the `rootNamespace` value. |
+| `schemaPath`    | string       | (Required) Fully qualified path to directory containing version schema `.xsd` files.  The generator does NOT recurse into sub-directories. |
+| `defaultConfig` | assoc. array | (Optional) Default configuration options for the generated code.  These options may be overridden at runtime. |
 
 ## Default Configuration
 
 These options are set as the defaults for a particular generated version's code.  They may be overridden at runtime when using the code.
 
-| Option              | Type   | Description |
-|---------------------|--------|-------------|
-| `unserializeConfig` | object | (Optional) Configuration to use when unserializing from JSON or XML into modeled types. |
-| `serializeConfig`   | object | (Optional) Configuration to use when serializing from modeled types into JSON or XML. |
+| Option              | Type         | Description |
+|---------------------|--------------|-------------|
+| `unserializeConfig` | assoc. array | (Optional) Configuration to use when unserializing from JSON or XML into modeled types. |
+| `serializeConfig`   | assoc. array | (Optional) Configuration to use when serializing from modeled types into JSON or XML. |
+
+### Unserialization Options
+
+These are the default options that the generated code for a given version will use when unserializing from XML or JSON.  You may override these values at runtime.
+
+| Option               | Type    | Description |
+|----------------------|---------|-------------|
+| `libxmlOpts`         | integer | (Optional) Option mask of [libxml options](https://www.php.net/manual/en/libxml.constants.php) to use when unserializing types from XML. Mutually exclusive with `libxmlOptMask`. |
+| `libxmlOptMask`      | string  | (Optional) String value of [libxml options](https://www.php.net/manual/en/libxml.constants.php).  Can result in "prettier" generated output.  Mutually exclusive with `libxmlOpts`. |
+| `jsonDecodeMaxDepth` | integer | (Optional) Maximum depth to decode JSON objects.  Defaults to language default. |
+
+### Serialization Options
+
+These options are set as the defaults for a particular generated version's code.  They may be overridden at runtime when using the code.
+
+| Option | Type | Description |
+|--------|------|-------------|
+| `overrideSourceXMLNS`| boolean | (Optional) If true, will override the XMLNS parsed from the source when unserializing XML with the value provided to `rootXMLNS`. |
+| `rootXMLNS` | string | (Optional) XMLNS value to use when serializing to XML. Will always be used if source did not contain XMLNS, or if `overrideSourceXMLNS` is true.  Required if `overrideSourceXMLNS` is true. |
