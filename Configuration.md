@@ -1,4 +1,6 @@
-# Generator Configuration
+# Options
+
+These are the configuration options available when generating code
 
 | Option          | Type                      | Description |
 |-----------------|---------------------------|-------------|
