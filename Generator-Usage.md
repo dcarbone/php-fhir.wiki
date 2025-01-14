@@ -8,8 +8,6 @@ The only supported mechanisms to use this library are "standalone" and "composer
 
 You will need to download and extract the desired FHIR schema XSD's yourself prior to using this library.  You can find the complete list of schemas here: [hl7.org/fhir/history.html](hl7.org/fhir/history.html)
 
-### FHIR Links
-
 | Version         | Documentation                         | Schema Download                                 |
 |-----------------|---------------------------------------|-------------------------------------------------|
 | DSTU1 (v0.0.82) | https://hl7.org/fhir/DSTU1/index.html | https://hl7.org/fhir/DSTU1/fhir-all-xsd.zip     |
@@ -112,3 +110,4 @@ composer require dcarbone/php-fhir
 ```
 
 From there, usage is identical to the Standalone option.
+
