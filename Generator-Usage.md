@@ -51,3 +51,54 @@ This will download the schemas for R4 and R5, unzipping them into version-specif
    * You can find links on the releases page: https://github.com/dcarbone/php-fhir/releases.
 1. Navigate to root of checked out / downloaded and expanded code.
 1. Execute `composer install`.
+1. Download and extract your desired FHIR version schema files
+1. Define configuration and execute.
+
+## Standalone Example Script
+
+Below is an example script to generate code for FHIR versions R4 and R5:
+
+```php
+<?php declare(strict_types=1);
+
+# require composer autoloader
+require __DIR__ . '/vendor/autoload.php';
+
+use DCarbone\PHPFHIR\Builder;
+use DCarbone\PHPFHIR\Config;
+
+# define configuration values
+
+$output_dir = 'set the desired output path here.';
+$root_namespace = 'set the desired root namespace here';
+$version_config = [
+  [
+    'name' => 'R4',
+    'namespace' => 'Versions\R4',
+    'schemaPath' => 'set path to extracted R4 schema .xsd files here',
+  ],
+  [
+    'name' => 'R5',
+    'namespace' => 'Versions\R5',
+    'schemaPath = 'set path to extracted R5 schema .xsd files here',
+  ],
+];
+
+# create configuration object
+
+$config = new Config(
+   outputPath: $output_path,
+   rootNamespace: $root_namespace,
+   versions: $version_config,
+);
+
+# create builder object
+
+$builder = new Builder($config);
+
+# generate code
+
+$builder->render();
+```
+
+If the provided configuration was sane, you should now have several thousand PHP files generated under the path you set to `$output_path`.
