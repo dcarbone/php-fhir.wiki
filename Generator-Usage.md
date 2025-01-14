@@ -80,7 +80,7 @@ $version_config = [
   [
     'name' => 'R5',
     'namespace' => 'Versions\R5',
-    'schemaPath = 'set path to extracted R5 schema .xsd files here',
+    'schemaPath' = 'set path to extracted R5 schema .xsd files here',
   ],
 ];
 
