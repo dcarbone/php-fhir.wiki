@@ -1,4 +1,4 @@
-This page describes the configuration options for the code generator itself.
+# Generator Configuration
 
 | Option          | Type                      | Description |
 |-----------------|---------------------------|-------------|
