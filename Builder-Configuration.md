@@ -1,6 +1,6 @@
 # Options
 
-These are the configuration options available when generating code
+These are the configuration options available when generating code using the Builder
 
 | Option          | Type                      | Description |
 |-----------------|---------------------------|-------------|
