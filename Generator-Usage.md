@@ -102,3 +102,13 @@ $builder->render();
 ```
 
 If the provided configuration was sane, you should now have several thousand PHP files generated under the path you set to `$output_path`.
+
+# Install as Composer Dependency
+
+To use this library as a [composer](https://getcomposer.org/) dependency, simply execute the following from the root of your composer project:
+
+```shell
+composer require dcarbone/php-fhir
+```
+
+From there, usage is identical to the Standalone option.
