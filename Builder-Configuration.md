@@ -51,3 +51,7 @@ These options are set as the defaults for a particular generated version's code.
 |--------|------|-------------|
 | `overrideSourceXMLNS`| boolean | (Optional) If true, will override the XMLNS parsed from the source when unserializing XML with the value provided to `rootXMLNS`. |
 | `rootXMLNS` | string | (Optional) XMLNS value to use when serializing to XML. Will always be used if source did not contain XMLNS, or if `overrideSourceXMLNS` is true.  Required if `overrideSourceXMLNS` is true. |
+
+# Example
+
+You can find an example configuration map in [bin/config.php](./bin/config.php)
