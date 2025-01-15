@@ -54,4 +54,4 @@ These options are set as the defaults for a particular generated version's code.
 
 # Example
 
-You can find an example configuration map in [bin/config.php](./bin/config.php)
+You can find an example configuration map in [bin/config.php](https://github.com/dcarbone/php-fhir/blob/main/bin/config.php).
