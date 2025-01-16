@@ -20,8 +20,8 @@ These options are used when generating code for a particular FHIR version.
 | Option          | Type         | Description |
 |-----------------|--------------|-------------|
 | `name`          | string       | (Required) Unique name for version. |
-| `namespace`     | string       | (Required) Namespace for version.  This is nested UNDER the `rootNamespace` value. |
 | `schemaPath`    | string       | (Required) Fully qualified path to directory containing version schema `.xsd` files.  The generator does NOT recurse into sub-directories. |
+| `namespace`     | string       | (Optional) Namespace for version.  This is nested under the `$rootNamespace\\Versions`.  If not set, `name` value will be used if it is a valid PHP namespace key. |
 | `defaultConfig` | assoc. array | (Optional) Default configuration options for the generated code.  These options may be overridden at runtime. |
 
 ## Default Configuration
