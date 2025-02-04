@@ -2,7 +2,7 @@ Tools for modeling and interacting with FHIR data and API servers.
 
 # Quick Start
 
-To get started quickly, I suggest heading over to [dcarbone/php-fhir-generated](https://github.com/dcarbone/php-fhir-generated).  That repo contains generated output from this project of each available version of FHIR, as of the time of generation.
+If you just need generated FHIR models and clients, I suggest heading over to [dcarbone/php-fhir-generated](https://github.com/dcarbone/php-fhir-generated).  That repo contains generated output from this project of each available base version of FHIR, as of the time of generation.
 
 # Support Matrix
 
