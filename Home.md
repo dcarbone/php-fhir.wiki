@@ -14,4 +14,4 @@ Currently there is a single developer maintaining this library, thus it is highl
 |---------------------|--------------|----------------------------------|-----------|
 | v2                  | 5.4-7.4      | DSTU1, DSTU2, STU3, R4           | No        |
 | v3                  | 8.1+         | DSTU1, DSTU2, STU3, R4, R4B, R5  | No        |
-| v4 (In development) | 8.1+         | DSTU1, DSTU2, STU3, R4, R4B, R5  | Yes       |
+| v4                  | 8.1+         | DSTU1, DSTU2, STU3, R4, R4B, R5  | Yes       |
