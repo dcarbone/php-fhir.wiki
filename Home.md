@@ -1,14 +1,11 @@
 Tools for modeling and interacting with FHIR data and API servers.
 
-# Quick Start
+# Pre-generated Code
 
-If you just need generated FHIR models and clients, I suggest heading over to [dcarbone/php-fhir-generated](https://github.com/dcarbone/php-fhir-generated).  That repo contains generated output from this project of each available base version of FHIR, as of the time of generation.
+If you just need generated FHIR models and clients, you can find readily-usable generated code over at 
+[dcarbone/php-fhir-generated](https://github.com/dcarbone/php-fhir-generated).
 
 # Support Matrix
-
-Below is the table of the various versions of php-fhir, the versions of PHP and FHIR they support, and whether I still provide active support of them.
-
-Currently there is a single developer maintaining this library, thus it is highly unlikely that major versions older than current will have contributions.
 
 | PHPFHIR Version     | PHP Versions | FHIR Versions                    | Supported |
 |---------------------|--------------|----------------------------------|-----------|
