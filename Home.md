@@ -1,6 +1,6 @@
 Tools for modeling and interacting with FHIR data and API servers.
 
-# Pre-generated Code
+## Pre-generated code
 
 If you just need generated FHIR models and clients, you can find readily-usable generated code over at 
 [dcarbone/php-fhir-generated](https://github.com/dcarbone/php-fhir-generated).
