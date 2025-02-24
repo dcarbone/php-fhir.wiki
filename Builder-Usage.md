@@ -67,17 +67,18 @@ use DCarbone\PHPFHIR\Config;
 
 # define configuration values
 
-$output_dir = 'set the desired output path here.';
-$root_namespace = 'set the desired root namespace here';
+$library_path = 'set the desired library output path here.';
+$library_namespace_prefix = 'set the desired library namespace prefix here';
 $version_config = [
   [
     'name' => 'R4',
-    'namespace' => 'Versions\\R4',
+    // By default, the generated namespace will be "R4".  If you wish to customize this behavior,
+    // uncommon the below line.
+    // 'namespace' => 'custom namespace here',
     'schemaPath' => 'set path to extracted R4 schema .xsd files here',
   ],
   [
     'name' => 'R5',
-    'namespace' => 'Versions\\R5',
     'schemaPath' => 'set path to extracted R5 schema .xsd files here',
   ],
 ];
@@ -85,8 +86,8 @@ $version_config = [
 # create configuration object
 
 $config = new Config(
-   outputPath: $output_path,
-   rootNamespace: $root_namespace,
+   libraryPath: $output_path,
+   libraryNamespacePrefix: $library_namespace_prefix,
    versions: $version_config,
 );
 
