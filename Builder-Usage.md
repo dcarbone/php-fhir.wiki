@@ -69,16 +69,12 @@ use DCarbone\PHPFHIR\Config\VersionConfig;
 # define configuration values
 
 $library_path = 'set the desired library output path here.';
-$library_namespace_prefix = 'set the desired library namespace prefix here';
 $version_configs = [
-  // you may either define each config as an map, or as an object
+  // you may either define each version's config as a map, or as an object
 
   // example as map
   [
     'name' => 'R4',
-    // By default, the generated namespace will be "R4".  If you wish to customize this behavior,
-    // uncommon the below line.
-    // 'namespace' => 'custom namespace here',
     'schemaPath' => 'set path to extracted R4 schema .xsd files here',
   ],
 
@@ -89,8 +85,7 @@ $version_configs = [
 # create configuration object
 
 $config = new Config(
-   libraryPath: $output_path,
-   libraryNamespacePrefix: $library_namespace_prefix,
+   libraryPath: $library_path,
    versions: $version_config,
 );
 
@@ -103,7 +98,7 @@ $builder = new Builder($config);
 $builder->render();
 ```
 
-If the provided configuration was sane, you should now have several thousand PHP files generated under the path you set to `$output_path`.
+If the provided configuration was sane, you should now have several thousand PHP files generated under the path you set to `$library_path`.
 
 # Install as Composer Dependency
 
