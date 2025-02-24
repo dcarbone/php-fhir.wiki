@@ -64,12 +64,16 @@ require __DIR__ . '/vendor/autoload.php';
 
 use DCarbone\PHPFHIR\Builder;
 use DCarbone\PHPFHIR\Config;
+use DCarbone\PHPFHIR\Config\VersionConfig;
 
 # define configuration values
 
 $library_path = 'set the desired library output path here.';
 $library_namespace_prefix = 'set the desired library namespace prefix here';
-$version_config = [
+$version_configs = [
+  // you may either define each config as an map, or as an object
+
+  // example as map
   [
     'name' => 'R4',
     // By default, the generated namespace will be "R4".  If you wish to customize this behavior,
@@ -77,10 +81,9 @@ $version_config = [
     // 'namespace' => 'custom namespace here',
     'schemaPath' => 'set path to extracted R4 schema .xsd files here',
   ],
-  [
-    'name' => 'R5',
-    'schemaPath' => 'set path to extracted R5 schema .xsd files here',
-  ],
+
+  // example as object
+  new VersionConfig(name: 'R5', schemaPath: 'set path to extracted R5 schema .xsd files here'),
 ];
 
 # create configuration object
