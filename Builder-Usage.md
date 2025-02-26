@@ -1,12 +1,13 @@
 The only supported mechanisms to use this library are "standalone" and "composer dependency".  Both require the following:
 
 1. PHP 8.1 or newer.
-1. [composer](https://getcomposer.org/).
-1. Extracted FHIR version schema(s).
+2. [composer](https://getcomposer.org/).
+3. Extracted FHIR version schema(s).
 
 ## Supported FHIR versions
 
-You will need to download and extract the desired FHIR schema XSD's yourself prior to using this library.  You can find the complete list of schemas here: [hl7.org/fhir/history.html](hl7.org/fhir/history.html)
+You will need to download and extract the desired FHIR schema XSD's yourself prior to using this library.  You can find 
+the complete list of schemas here: [hl7.org/fhir/history.html](http://hl7.org/fhir/history.html)
 
 | Version         | Documentation                         | Schema Download                                 |
 |-----------------|---------------------------------------|-------------------------------------------------|
@@ -17,15 +18,18 @@ You will need to download and extract the desired FHIR schema XSD's yourself pri
 | R4B   (v4.3.0)  | https://hl7.org/fhir/R4B/index.html   | https://hl7.org/fhir/R4B/fhir-codegen-xsd.zip   |
 | R5    (v5.0.0)  | https://hl7.org/fhir/R5/index.html    | https://hl7.org/fhir/R5/fhir-codegen-xsd.zip    |
 
-You can include as many versions as you wish when running the generator, including multiple copies of the same version with different configuration / naming, if you wish.
+You can include as many versions as you wish when running the generator, including multiple copies of the same version 
+with different configuration / naming, if you wish.
 
 Once you have downloaded your desired version(s), extract each version's `.xsd` files into a separate directory.
 
-**NOTE**: The files must be located in the ROOT of the directory, the generator _does not_ recurse into sub-directories to find `.xsd` files.
+**NOTE**: The files must be located in the ROOT of the directory, the generator _does not_ recurse into sub-directories
+to find `.xsd` files.
 
 ### Recommended Directory Structure
 
-It is recommended you extract each version's `.xsd` files into a directory named the same as your version, and under a common parent.
+It is recommended you extract each version's `.xsd` files into a directory named the same as your version, and under a 
+common parent.
 
 For example, if you wish to interact with R4 and R5 resources with the same client:
 
@@ -41,20 +45,22 @@ mkdir -p fhir-schemas \
     && popd
 ```
 
-This will download the schemas for R4 and R5, unzipping them into version-specific directories under a `fhir-schema` parent directory.  A similar structure will be assume for all future examples.
+This will download the schemas for R4 and R5, unzipping them into version-specific directories under a `fhir-schema` 
+parent directory.  A similar structure will be assume for all future examples.
 
 # Standalone Usage
 
 1. Use git to check out or download the source for the desired version of `php-fhir`.
    * You can find links on the releases page: https://github.com/dcarbone/php-fhir/releases.
-1. Navigate to root of checked out / downloaded and expanded code.
-1. Execute `composer install`.
-1. Download and extract your desired FHIR version schema files
-1. Define configuration and execute.
+2. Navigate to root of checked out / downloaded and expanded code.
+3. Execute `composer install`.
+4. Download and extract your desired FHIR version schema files
+5. Define configuration and execute.
 
 ## Standalone Example Script
 
-Below is an example script to generate code for FHIR versions R4 and R5:
+The below example configuration assumes you wish to generate code for FHIR [R4](https://www.hl7.org/fhir/R4/) and
+FHIR [R5](https://www.hl7.org/fhir/R5/).
 
 ```php
 <?php declare(strict_types=1);
@@ -98,11 +104,13 @@ $builder = new Builder($config);
 $builder->render();
 ```
 
-If the provided configuration was sane, you should now have several thousand PHP files generated under the path you set to `$library_path`.
+If the provided configuration was sane, you should now have several thousand PHP files generated under the path you set
+to `$library_path`.
 
 # Install as Composer Dependency
 
-To use this library as a [composer](https://getcomposer.org/) dependency, simply execute the following from the root of your composer project:
+To use this library as a [composer](https://getcomposer.org/) dependency, simply execute the following from the root of
+your composer project:
 
 ```shell
 composer require dcarbone/php-fhir

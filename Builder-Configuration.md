@@ -64,9 +64,6 @@ There are two primary ways to construct a Config object:
 
 ## Config with Parameters
 
-The below example configuration assumes you wish to generate code for FHIR [R4](https://www.hl7.org/fhir/R4/) and 
-FHIR [R5](https://www.hl7.org/fhir/R5/).
-
 ```php
 <?php
 
@@ -76,24 +73,10 @@ use DCarbone\PHPFHIR\Config\VersionConfig;
 $config = new Config(
     libraryPath: 'destination path for generated library code',
     libraryNamespacePrefix: '\\Your\\Desired\\Library\\Namespace',
-    
-    // if you wish for tests to be generated, as well:
-    // testsPath: 'destination path for generated tests code',
-    // testNamespacePrefix: '\\Tests\\',
-    
-    // if you wish to have the builder produce logs:
-    // logger: new \DCarbone\PHPFHIR\Logger( any PSR logger instance),
-    
-    // "versions" is required, with each value being either a valid version configuration map or an instance
-    // of VersionConfig:  
     versions: [
         [
             'name' => 'R4',
             'schemaPath' => 'path to extracted .xsd R4 version schema files',
-            
-            // if this version is intended to be used against a server with some esoteric requirements, you can
-            // alter the default configuration for the generated code by providing a "defaultConfig" key:
-            // 'defaultConfig' => ['unserializeConfig' => [], 'serializeConfig' => []],
         ],
         new VersionConfig(
             name: 'R5',
@@ -101,9 +84,31 @@ $config = new Config(
         ),
     ]
 );
+```
 
-// from here, you may provide the config instance to a builder for generation:
+## Config from Map
 
-// $builder = new Builder($config);
-// $builder->render();
+You can also construct a `Config` instance from a map:
+
+```php
+<?php
+
+use DCarbone\PHPFHIR\Config;
+
+$configMap = [
+    'libraryPath' => 'destination path for generated library code',
+    'libraryNamespacePrefix' => '\\Your\\Desired\\Library\\Namespace',
+    'versions' => [
+        [
+            'name' => 'R4',
+            'schemaPath' => 'path to extracted .xsd R4 version schema files',
+        ],
+        [
+            'name' => 'R5',
+            'schemaPath' => 'path to extracted .xsd R5 version schema files',
+        ],
+    ],
+];
+
+$conifg = Config::fromArray($configMap);
 ```
