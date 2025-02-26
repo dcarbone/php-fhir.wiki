@@ -56,6 +56,7 @@ parent directory.  A similar structure will be assume for all future examples.
 3. Execute `composer install`.
 4. Download and extract your desired FHIR version schema files
 5. Define configuration and execute.
+   * See [Builder Configuration](./Builder-Configuration.md) for configuration option details.
 
 ## Standalone Example Script
 
@@ -72,35 +73,20 @@ use DCarbone\PHPFHIR\Builder;
 use DCarbone\PHPFHIR\Config;
 use DCarbone\PHPFHIR\Config\VersionConfig;
 
-# define configuration values
-
-$library_path = 'set the desired library output path here.';
-$version_configs = [
-  // you may either define each version's config as a map, or as an object
-
-  // example as map
-  [
-    'name' => 'R4',
-    'schemaPath' => 'set path to extracted R4 schema .xsd files here',
-  ],
-
-  // example as object
-  new VersionConfig(name: 'R5', schemaPath: 'set path to extracted R5 schema .xsd files here'),
-];
-
 # create configuration object
-
 $config = new Config(
-   libraryPath: $library_path,
-   versions: $version_config,
+   libraryPath: 'set the desired library output path here.',
+   versions: [
+       new VersionConfig(name: 'R4', schemaPath: 'set path to extracted R4 schema .xsd files here'),
+       new VersionConfig(name: 'R5', schemaPath: 'set path to extracted R5 schema .xsd files here'),
+       // ... configure additional versions here
+   ],
 );
 
 # create builder object
-
 $builder = new Builder($config);
 
 # generate code
-
 $builder->render();
 ```
 
