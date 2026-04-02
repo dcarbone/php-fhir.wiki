@@ -1,14 +1,38 @@
-Tools for modeling and interacting with FHIR data and API servers.
+# php-fhir
 
-## Pre-generated code
+**Tools for generating PHP classes from the [HL7 FHIR](https://hl7.org/fhir/) specification.**
 
-If you just need generated FHIR models and clients, you can find readily-usable generated code over at 
-[dcarbone/php-fhir-generated](https://github.com/dcarbone/php-fhir-generated).
+php-fhir reads FHIR XSD schema files and produces a fully-typed PHP library complete with models, (un)serialization, validation, and a FHIR REST client — ready to drop into any PHP 8.1+ project.
 
-# Support Matrix
+## Pre-generated Code
 
-| PHPFHIR Version     | PHP Versions | FHIR Versions                    | Supported |
-|---------------------|--------------|----------------------------------|-----------|
-| v2                  | 5.4-7.4      | DSTU1, DSTU2, STU3, R4           | No        |
-| v3                  | 8.1+         | DSTU1, DSTU2, STU3, R4, R4B, R5  | No        |
-| v4                  | 8.1+         | DSTU1, DSTU2, STU3, R4, R4B, R5  | Yes       |
+If you don't need to customise the generation process and just want usable FHIR models, grab the
+pre-built package:
+**[dcarbone/php-fhir-generated](https://github.com/dcarbone/php-fhir-generated)**
+
+## Support Matrix
+
+| PHPFHIR Version | PHP Versions | FHIR Versions                   | Supported |
+|-----------------|--------------|---------------------------------|-----------|
+| v4              | 8.1+         | DSTU1, DSTU2, STU3, R4, R4B, R5 | **Yes**   |
+| v3              | 8.1+         | DSTU1, DSTU2, STU3, R4, R4B, R5 | No        |
+| v2              | 5.4–7.4      | DSTU1, DSTU2, STU3, R4          | No        |
+
+## Wiki Contents
+
+| Page                                                 | Description                                                   |
+|------------------------------------------------------|---------------------------------------------------------------|
+| [Getting Started](./Getting-Started)                 | Prerequisites, installation, and downloading FHIR schemas     |
+| [CLI Usage](./CLI-Usage)                             | Running the generator from the command line                   |
+| [Configuration Reference](./Configuration-Reference) | All `Config` and `VersionConfig` options                      |
+| [Architecture](./Architecture)                       | How the generator pipeline works internally                   |
+| [Generated Code](./Generated-Code)                   | Understanding the output: namespaces, types, client, encoding |
+| [Testing](./Testing)                                 | Running tests on the generator and on generated code          |
+| [Contributing](./Contributing)                       | Developer workflow and code-style notes                       |
+
+## Quick Links
+
+* **Source:** <https://github.com/dcarbone/php-fhir>
+* **Generated code:** <https://github.com/dcarbone/php-fhir-generated>
+* **FHIR specification:** <https://hl7.org/fhir/>
+* **License:** Apache-2.0

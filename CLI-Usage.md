@@ -1,0 +1,96 @@
+# CLI Usage
+
+php-fhir ships with a shell helper script at `bin/generate.sh` that wraps `bin/generate.php`.
+It handles configuration file discovery, flag parsing, optional logging, and code generation in one
+invocation.
+
+## Basic Usage
+
+```bash
+./bin/generate.sh
+```
+
+By default, the script looks for a configuration file at `bin/config.php`.  If found, it generates
+code for **all** configured versions (both core library files and per-version type classes + tests).
+
+## Flags
+
+| Flag                 | Description                                                                                                                         | Example                                    |
+|----------------------|-------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------|
+| `--help`             | Print help text and exit.                                                                                                           | `./bin/generate.sh --help`                 |
+| `--config <path>`    | Path to configuration file. Overrides env and default.                                                                              | `./bin/generate.sh --config my-config.php` |
+| `--versions <list>`  | Comma-separated list of version names to generate. Others are skipped.                                                              | `./bin/generate.sh --versions STU3,R4`     |
+| `--onlyCore`         | Generate only the shared core classes (interfaces, traits, enums, client, encoding, etc.). Mutually exclusive with `--onlyLibrary`. | `./bin/generate.sh --onlyCore`             |
+| `--onlyLibrary`      | Generate only per-version library classes (types, type maps, etc.). Mutually exclusive with `--onlyCore`.                           | `./bin/generate.sh --onlyLibrary`          |
+| `--logLevel <level>` | Set log verbosity. Accepts any PSR-3 level (`debug`, `info`, `warning`, `error`, …). Default: `warning`.                            | `./bin/generate.sh --logLevel debug`       |
+
+Flags accept both `--flag value` and `--flag=value` syntax.
+
+## Configuration File Discovery
+
+The script resolves the config file using the **first match** from:
+
+1. `--config` CLI flag.
+2. The `PHPFHIR_GENERATE_CONFIG_FILE` environment variable.
+3. The default path `bin/config.php`.
+
+If none of these yield a readable file, the script prints an error with instructions and an example
+config, then exits.
+
+## Default Configuration File
+
+The built-in `bin/config.php` generates all six supported FHIR versions using schemas from the
+`input/` directory and writes output to `output/`:
+
+```php
+return [
+    'libraryPath'             => __DIR__ . '/../output/src',
+    'libraryNamespacePrefix'  => '\\DCarbone\\PHPFHIRGenerated',
+    'testsPath'               => __DIR__ . '/../output/tests',
+    'testsNamespacePrefix'    => '\\Tests',
+    'versions' => [
+        ['name' => 'DSTU1', 'schemaPath' => __DIR__ . '/../input/DSTU1'],
+        ['name' => 'DSTU2', 'schemaPath' => __DIR__ . '/../input/DSTU2'],
+        ['name' => 'STU3',  'schemaPath' => __DIR__ . '/../input/STU3'],
+        ['name' => 'R4',    'schemaPath' => __DIR__ . '/../input/R4'],
+        ['name' => 'R4B',   'schemaPath' => __DIR__ . '/../input/R4B'],
+        ['name' => 'R5',    'schemaPath' => __DIR__ . '/../input/R5'],
+    ],
+];
+```
+
+## Logging
+
+If [Monolog](https://github.com/Seldaek/monolog) is installed (it's a dev-dependency), the script
+automatically creates a console logger at the requested level.  Otherwise a `NullLogger` is used.
+
+Typical invocation for verbose output:
+
+```bash
+./bin/generate.sh --logLevel info
+```
+
+## Examples
+
+Generate only R4 with debug logging:
+
+```bash
+./bin/generate.sh --versions R4 --logLevel debug
+```
+
+Generate only the shared core (no FHIR version types):
+
+```bash
+./bin/generate.sh --onlyCore
+```
+
+Generate R4 and R5 using a custom config:
+
+```bash
+./bin/generate.sh --config /path/to/my-config.php --versions R4,R5
+```
+
+---
+
+**Next:** [Configuration Reference →](./Configuration-Reference)
+

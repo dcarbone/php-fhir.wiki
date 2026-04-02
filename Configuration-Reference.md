@@ -1,0 +1,121 @@
+# Configuration Reference
+
+Configuration is handled by two primary classes:
+
+* **`DCarbone\PHPFHIR\Config`** — top-level settings (output paths, namespace, versions).
+* **`DCarbone\PHPFHIR\Config\VersionConfig`** — per-version settings (schema path, namespace override, serialization defaults).
+
+A `Config` can be created either via its constructor or from a plain PHP array with
+`Config::fromArray(array $data)`.
+
+---
+
+## Top-level Options (`Config`)
+
+| Key                       | Type                      | Required | Default                                                                                                                    | Description                                                                                                                     |
+|---------------------------|---------------------------|----------|----------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|
+| `libraryPath`             | `string`                  | **Yes**  | —                                                                                                                          | Absolute or relative path for generated library source code. Must be writable.                                                  |
+| `versions`                | `iterable`                | **Yes**  | —                                                                                                                          | Array of version configurations (associative arrays or `VersionConfig` instances).                                              |
+| `libraryNamespacePrefix`  | `string`                  | No       | `DCarbone\PHPFHIRGenerated`                                                                                                | Root PHP namespace for all generated code.                                                                                      |
+| `librarySchemaLibxmlOpts` | `int`                     | No       | `LIBXML_NONET \| LIBXML_BIGLINES \| LIBXML_PARSEHUGE \| LIBXML_HTML_NOIMPLIED \| LIBXML_HTML_NODEFDTD \| LIBXML_NOXMLDECL` | Bitmask of [libxml options](https://www.php.net/manual/en/libxml.constants.php) used when parsing version schema `.xsd` files.  |
+| `testsPath`               | `string\|null`            | No       | `null`                                                                                                                     | Output directory for generated test classes. Omit or set to `null` to skip test generation.                                     |
+| `testsNamespacePrefix`    | `string`                  | No       | `Tests`                                                                                                                    | Namespace prefix for generated tests. The library namespace is appended automatically (e.g. `Tests\DCarbone\PHPFHIRGenerated`). |
+| `logger`                  | `Psr\Log\LoggerInterface` | No       | `NullLogger`                                                                                                               | PSR-3 logger instance. Omit to silence all output.                                                                              |
+
+### Constructor Example
+
+```php
+use DCarbone\PHPFHIR\Config;
+use DCarbone\PHPFHIR\Config\VersionConfig;
+
+$config = new Config(
+    libraryPath: '/path/to/output/src',
+    versions: [
+        new VersionConfig(name: 'R4', schemaPath: '/schemas/R4'),
+        new VersionConfig(name: 'R5', schemaPath: '/schemas/R5'),
+    ],
+    libraryNamespacePrefix: 'Acme\\FHIR',
+    testsPath: '/path/to/output/tests',
+);
+```
+
+### `fromArray()` Example
+
+The same configuration as a plain array — handy for `bin/config.php` files:
+
+```php
+use DCarbone\PHPFHIR\Config;
+
+$config = Config::fromArray([
+    'libraryPath'            => '/path/to/output/src',
+    'libraryNamespacePrefix' => 'Acme\\FHIR',
+    'testsPath'              => '/path/to/output/tests',
+    'testsNamespacePrefix'   => 'Tests',
+    'versions' => [
+        ['name' => 'R4', 'schemaPath' => '/schemas/R4'],
+        ['name' => 'R5', 'schemaPath' => '/schemas/R5'],
+    ],
+]);
+```
+
+---
+
+## Version Options (`VersionConfig`)
+
+Each entry in the `versions` array is either an associative array or a `VersionConfig` object.
+
+| Key             | Type                                | Required | Default        | Description                                                                                                                           |
+|-----------------|-------------------------------------|----------|----------------|---------------------------------------------------------------------------------------------------------------------------------------|
+| `name`          | `string`                            | **Yes**  | —              | Unique version name (e.g. `R4`, `STU3`). Also used as the sub-namespace unless `namespace` is set.                                    |
+| `schemaPath`    | `string`                            | **Yes**  | —              | Fully-qualified path to the directory containing the version's `.xsd` files. The generator does **not** recurse into sub-directories. |
+| `namespace`     | `string\|null`                      | No       | Same as `name` | Override the PHP sub-namespace for this version. Placed under `Versions\` within the library namespace.                               |
+| `defaultConfig` | `array\|VersionDefaultConfig\|null` | No       | `null`         | Default serialization / unserialization settings baked into the generated code. See below.                                            |
+
+### Default Config (`VersionDefaultConfig`)
+
+These values become the _defaults_ in the generated code.  Consumers can override them at runtime.
+
+The top-level keys are `unserializeConfig` and `serializeConfig`, each containing an associative array.
+
+#### Unserialization Options
+
+| Key                  | Type     | Description                                                                                                                                                       |
+|----------------------|----------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `libxmlOpts`         | `int`    | Bitmask of [libxml options](https://www.php.net/manual/en/libxml.constants.php) for XML parsing. Mutually exclusive with `libxmlOptMask`.                         |
+| `libxmlOptMask`      | `string` | String representation of libxml option constants (e.g. `"LIBXML_NONET \| LIBXML_BIGLINES"`). Produces nicer generated code. Mutually exclusive with `libxmlOpts`. |
+| `jsonDecodeMaxDepth` | `int`    | Maximum JSON nesting depth. Defaults to the PHP language default.                                                                                                 |
+| `jsonDecodeOpts`     | `int`    | Bitmask of [JSON decode options](https://www.php.net/manual/en/json.constants.php). Mutually exclusive with `jsonDecodeOptMask`.                                  |
+| `jsonDecodeOptMask`  | `string` | String representation of JSON option constants. Mutually exclusive with `jsonDecodeOpts`.                                                                         |
+
+#### Serialization Options
+
+| Key                   | Type           | Description                                                                                              |
+|-----------------------|----------------|----------------------------------------------------------------------------------------------------------|
+| `overrideSourceXMLNS` | `bool`         | When `true`, replaces the XMLNS parsed from the source with the value in `rootXMLNS`.                    |
+| `rootXMLNS`           | `string\|null` | XMLNS to write into serialized XML. Required if `overrideSourceXMLNS` is `true`.                         |
+| `xhtmlLibxmlOpts`     | `int`          | Bitmask of libxml options used when encoding XHTML fields. Mutually exclusive with `xhtmlLibxmlOptMask`. |
+| `xhtmlLibxmlOptMask`  | `string`       | String representation of libxml options for XHTML encoding. Mutually exclusive with `xhtmlLibxmlOpts`.   |
+
+### Full Version Config Example
+
+```php
+new VersionConfig(
+    name: 'R4',
+    schemaPath: '/schemas/R4',
+    defaultConfig: [
+        'unserializeConfig' => [
+            'libxmlOptMask'      => 'LIBXML_NONET | LIBXML_BIGLINES',
+            'jsonDecodeMaxDepth' => 128,
+        ],
+        'serializeConfig' => [
+            'overrideSourceXMLNS' => true,
+            'rootXMLNS'           => 'https://hl7.org/fhir',
+        ],
+    ],
+);
+```
+
+---
+
+**Next:** [Architecture →](./Architecture)
+
