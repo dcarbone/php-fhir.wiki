@@ -139,8 +139,30 @@ Each configured FHIR version gets its own sub-namespace (e.g. `Versions\R4`).
 
 ### Version
 
-`Version.php` implements `VersionInterface` and provides the version's name, semantic version, and
-access to its `VersionTypeMap` and `VersionConfig`.
+`Version.php` implements `VersionInterface` and provides the version's name, FHIR semantic version,
+and access to its `VersionTypeMap` and `VersionConfig`.
+
+Key constants and methods:
+
+| Constant / Method          | Type           | Description                                                                      |
+|----------------------------|----------------|----------------------------------------------------------------------------------|
+| `NAME`                     | `string`       | The version name (e.g. `'R4'`).                                                  |
+| `FHIR_SEMANTIC_VERSION`    | `string`       | Full version string as reported by the source XSD (e.g. `'v6.0.0-ballot4'`).     |
+| `FHIR_SHORT_VERSION`       | `string`       | `Major.Minor` form (e.g. `'6.0'`).                                               |
+| `FHIR_VERSION_INTEGER`     | `int`          | Integer derived from the base version.  Pre-release and GA share the same value. |
+| `FHIR_PRE_RELEASE`         | `null\|string` | Pre-release suffix (e.g. `'ballot4'`), or `null` for GA releases.                |
+| `FHIR_GENERATION_DATE`     | `string`       | Date the FHIR source schemas were generated.                                     |
+| `static getFHIRVersion()`  | `FHIRVersion`  | Singleton `FHIRVersion` value object for this version.                           |
+| `getFHIRSemanticVersion()` | `string`       | Returns `FHIR_SEMANTIC_VERSION`.                                                 |
+| `getFHIRShortVersion()`    | `string`       | Returns `FHIR_SHORT_VERSION`.                                                    |
+| `getFHIRVersionInteger()`  | `int`          | Returns `FHIR_VERSION_INTEGER`.                                                  |
+| `getFHIRPreRelease()`      | `null\|string` | Returns `FHIR_PRE_RELEASE`.                                                      |
+| `isFHIRPreRelease()`       | `bool`         | `true` when `FHIR_PRE_RELEASE` is not `null`.                                    |
+| `getFHIRGenerationDate()`  | `string`       | Returns `FHIR_GENERATION_DATE`.                                                  |
+
+The `FHIRVersion` value object (shared across all versions) mirrors the same API and additionally
+exposes the `R6_MIN_VERSION_INTEGER` constant alongside the existing `DSTU2_MIN_VERSION_INTEGER`
+through `R5_MIN_VERSION_INTEGER` constants for use in version-range comparisons.
 
 ### VersionConstants
 

@@ -14,14 +14,21 @@
 Download and extract the XSD schemas for every FHIR version you want to generate code for.
 The full list of official releases is at [hl7.org/fhir/history.html](http://hl7.org/fhir/history.html).
 
-| Version         | Documentation                                       | Schema Download                                                         |
-|-----------------|-----------------------------------------------------|-------------------------------------------------------------------------|
-| DSTU1 (v0.0.82) | [DSTU1 Docs](https://hl7.org/fhir/DSTU1/index.html) | [fhir-all-xsd.zip](https://hl7.org/fhir/DSTU1/fhir-all-xsd.zip)         |
-| DSTU2 (v1.0.2)  | [DSTU2 Docs](https://hl7.org/fhir/DSTU2/index.html) | [fhir-codegen-xsd.zip](https://hl7.org/fhir/DSTU2/fhir-codegen-xsd.zip) |
-| STU3  (v3.0.2)  | [STU3 Docs](https://hl7.org/fhir/STU3/index.html)   | [fhir-codegen-xsd.zip](https://hl7.org/fhir/STU3/fhir-codegen-xsd.zip)  |
-| R4    (v4.0.1)  | [R4 Docs](https://hl7.org/fhir/R4/index.html)       | [fhir-codegen-xsd.zip](https://hl7.org/fhir/R4/fhir-codegen-xsd.zip)    |
-| R4B   (v4.3.0)  | [R4B Docs](https://hl7.org/fhir/R4B/index.html)     | [fhir-codegen-xsd.zip](https://hl7.org/fhir/R4B/fhir-codegen-xsd.zip)   |
-| R5    (v5.0.0)  | [R5 Docs](https://hl7.org/fhir/R5/index.html)       | [fhir-codegen-xsd.zip](https://hl7.org/fhir/R5/fhir-codegen-xsd.zip)    |
+| Version                 | Documentation                                       | Schema Download                                                                                |
+|-------------------------|-----------------------------------------------------|------------------------------------------------------------------------------------------------|
+| DSTU1 (v0.0.82)         | [DSTU1 Docs](https://hl7.org/fhir/DSTU1/index.html) | [fhir-all-xsd.zip](https://hl7.org/fhir/DSTU1/fhir-all-xsd.zip)                                |
+| DSTU2 (v1.0.2)          | [DSTU2 Docs](https://hl7.org/fhir/DSTU2/index.html) | [fhir-codegen-xsd.zip](https://hl7.org/fhir/DSTU2/fhir-codegen-xsd.zip)                        |
+| STU3  (v3.0.2)          | [STU3 Docs](https://hl7.org/fhir/STU3/index.html)   | [fhir-codegen-xsd.zip](https://hl7.org/fhir/STU3/fhir-codegen-xsd.zip)                         |
+| R4    (v4.0.1)          | [R4 Docs](https://hl7.org/fhir/R4/index.html)       | [fhir-codegen-xsd.zip](https://hl7.org/fhir/R4/fhir-codegen-xsd.zip)                           |
+| R4B   (v4.3.0)          | [R4B Docs](https://hl7.org/fhir/R4B/index.html)     | [fhir-codegen-xsd.zip](https://hl7.org/fhir/R4B/fhir-codegen-xsd.zip)                          |
+| R5    (v5.0.0)          | [R5 Docs](https://hl7.org/fhir/R5/index.html)       | [fhir-codegen-xsd.zip](https://hl7.org/fhir/R5/fhir-codegen-xsd.zip)                           |
+| R6 ballot (pre-release) | [R6 Docs](https://hl7.org/fhir/R6/index.html)       | Check [hl7.org/fhir/history.html](http://hl7.org/fhir/history.html) for the latest ballot drop |
+
+> **Note on R6 ballot builds:** these versions carry a pre-release suffix in their schema version
+> string (e.g. `v6.0.0-ballot4`).  php-fhir handles this automatically — the suffix is parsed out
+> of the `fhir-base.xsd` header and exposed via `Version::getFHIRPreRelease()` and
+> `Version::isFHIRPreRelease()`.  All Semver range checks use only the base `vX.Y.Z` portion,
+> so `isR6()` returns `true` for ballot builds as expected.
 
 You can generate code for as many versions as you like in a single run.
 

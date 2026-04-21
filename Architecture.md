@@ -70,10 +70,28 @@ Parses the XML comment block at the top of `fhir-base.xsd` to extract:
 
 * The FHIR copyright notice.
 * The FHIR generation date.
-* The FHIR semantic version string (e.g. `v4.0.1`).
+* The FHIR semantic version string (e.g. `v4.0.1` or `v6.0.0-ballot4`).
 
-This metadata drives version-detection helpers (`isDSTU1()`, `isR4()`, etc.) and feeds into
-generated constants.
+During parsing the version string is split on the first `-`:
+
+* `_fhirVersionBase` — the clean `vX.Y.Z` portion, used for all Semver range comparisons.
+* `_fhirPreRelease` — the suffix after `-` (e.g. `ballot4`), or `null` for GA releases.
+
+This separation is necessary because Composer Semver rejects non-standard pre-release identifiers
+such as `ballot4`; by stripping the suffix before calling `Semver::satisfies()` every range check
+works correctly regardless of whether the source is a ballot build or a GA release.
+
+Public API:
+
+| Method                     | Returns        | Description                                                                   |
+|----------------------------|----------------|-------------------------------------------------------------------------------|
+| `getSemanticVersion(bool)` | `string`       | Full version string, optionally with `v` prefix stripped.                     |
+| `getShortVersion()`        | `string`       | `Major.Minor` form of the base version (e.g. `6.0`).                          |
+| `getVersionInteger()`      | `int`          | Integer derived from the base version; pre-release and GA share the same int. |
+| `getPreRelease()`          | `null\|string` | Pre-release identifier (e.g. `ballot4`), or `null` for GA.                    |
+| `isPreRelease()`           | `bool`         | `true` when a pre-release suffix is present.                                  |
+| `isDSTU1()` … `isR5()`     | `bool`         | Range checks against the base version.                                        |
+| `isR6()`                   | `bool`         | `true` for `>= v6.0.0, < v7.0.0` (catches ballot builds as well as GA).       |
 
 ### `Builder`
 
