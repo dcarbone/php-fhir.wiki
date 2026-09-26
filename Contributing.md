@@ -118,6 +118,61 @@ PHPFHIR_TEST_TARGET=Core vendor/bin/phpunit -c phpunit/Core.xml
 
 ---
 
+## Code Quality: Rector on Generated Output
+
+[Rector](https://github.com/rectorphp/rector) runs as a **final cleanup pass over generated code**
+(`output/src`, `output/tests`) — never over the generator's own source. Its config lives at
+`rector-generated.php` in the repo root, and is invoked via Composer scripts:
+
+```bash
+# Apply fixes in place (used before committing/publishing generated output)
+composer rector:generated
+
+# Report only, make no changes (used as a CI quality gate)
+composer rector:generated:dry-run
+```
+
+### Where it runs
+
+| Context                               | Script                     | Mode                                                                                                                               |
+|---------------------------------------|----------------------------|------------------------------------------------------------------------------------------------------------------------------------|
+| `tests.yaml` CI (per PR/push)         | `rector:generated:dry-run` | Non-blocking (`continue-on-error: true`) — reports drift without failing the build.                                                |
+| `publish-generated.yaml` (on release) | `rector:generated`         | Applies fixes before the result is committed and pushed to [`php-fhir-generated`](https://github.com/dcarbone/php-fhir-generated). |
+
+### Why the ruleset is deliberately small
+
+`rector-generated.php` uses a hand-picked, provably-safe subset of rules rather than a broad preset
+like Rector's full `DEAD_CODE` set. Rules that rely on inferred types (including from docblocks) can
+be dangerous against generated code — enabling the full set once surfaced a real bug where an
+incorrect `@return true` docblock caused Rector to delete a genuinely conditional call site, a
+correctness regression rather than a cleanup.
+
+Every rule currently enabled is one of:
+
+* **Purely syntactic** — no type inference involved (e.g. removing no-op `$x = $x;` assigns, dead
+  code after `return`/`throw`, duplicate array keys).
+* **Docblock-only** — touches comments only, zero effect on runtime behavior (e.g. removing
+  `@var`/`@return` tags made redundant by native PHP types).
+
+### Adding new rules
+
+Broader cleanups (e.g. unused private members, dead conditionals) are valuable but must be
+evaluated individually before being enabled:
+
+1. Enable the candidate rule in isolation.
+2. Run a full version-matrix generation (all configured FHIR versions).
+3. Confirm `vendor/bin/phpunit` and `php -l` parity against the previous output.
+4. Only merge once the diff has been manually reviewed and shown to be behavior-preserving.
+
+### Scope
+
+`rector-generated.php` restricts itself to `output/src` and `output/tests` via `paths()`, and
+explicitly `skip()`s the generator's own `src/`, `bin/`, `tests/`, and `template/` directories as a
+defense-in-depth measure — the generator's hand-written code and the code it produces are separate
+concerns with different risk profiles and are never touched by the same pass.
+
+---
+
 ## Pull Request Guidelines
 
 1. Fork and branch from the latest release branch.
