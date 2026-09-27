@@ -26,9 +26,13 @@ The full list of official releases is at [hl7.org/fhir/history.html](http://hl7.
 
 > **Note on R6 ballot builds:** these versions carry a pre-release suffix in their schema version
 > string (e.g. `v6.0.0-ballot4`).  php-fhir handles this automatically — the suffix is parsed out
-> of the `fhir-base.xsd` header and exposed via `Version::getFHIRPreRelease()` and
-> `Version::isFHIRPreRelease()`.  All Semver range checks use only the base `vX.Y.Z` portion,
-> so `isR6()` returns `true` for ballot builds as expected.
+> of the `fhir-base.xsd` header by the generator's `SourceMetadata` class and is available two
+> places: during generation via `$version->getSourceMetadata()->getPreRelease()` /
+> `->isPreRelease()`, and in the *generated output* via the per-version `Version` class's
+> `Version::getFHIRPreRelease()` / `Version::isFHIRPreRelease()` (see
+> [Generated Code](https://github.com/dcarbone/php-fhir/wiki/Generated-Code)). All Semver range
+> checks use only the base `vX.Y.Z` portion, so `isR6()` returns `true` for ballot builds as
+> expected in both places.
 
 You can generate code for as many versions as you like in a single run.
 

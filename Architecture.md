@@ -27,6 +27,13 @@ PHP files.
     └──► output/src   output/tests
 ```
 
+> **Note:** the diagram above covers `Builder`'s own rendering pipeline. A separate, optional
+> post-processing step — running [Rector](https://github.com/rectorphp/rector) against
+> `output/src`/`output/tests` to prune leftover unused imports and apply safe modernizations — can
+> be run afterward via `composer rector:generated`. It is not part of `Builder::render()` itself;
+> see [Contributing → Code Quality](./Contributing#code-quality-rector-on-generated-output) for
+> details on when and how it runs.
+
 ## Key Classes
 
 ### `Config`

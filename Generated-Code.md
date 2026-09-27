@@ -43,8 +43,8 @@ output/src/DCarbone/PHPFHIRGenerated/
 ├── Validation/                    ← validation framework
 │   ├── Validator.php
 │   ├── RuleInterface.php
+│   ├── TypeValidationsTrait.php
 │   └── Rules/
-├── Mapping/                       ← version mapping helpers
 └── Versions/
     ├── VersionInterface.php
     ├── VersionConfigInterface.php
@@ -102,6 +102,8 @@ Handles JSON ↔ PHP ↔ XML conversion.
 | `XMLWriter`            | Extended `XMLWriter` with FHIR-aware helpers.                                |
 | `SerializeFormatEnum`  | `JSON` / `XML`.                                                              |
 | `ValueXMLLocationEnum` | Tracks whether a primitive value is rendered as an XML attribute or element. |
+| `JSONSerializationOptionsTrait` | Shared per-type JSON encode/decode option handling, composed into generated types. |
+| `XMLSerializationOptionsTrait`  | Shared per-type XML encode/decode option handling, composed into generated types.  |
 
 ### Types (Interfaces & Traits)
 
@@ -129,6 +131,7 @@ default implementations.
 |-----------------|-------------------------------------------------------------------------------------------------------------------------|
 | `Validator`     | Runs a set of rules against a type instance.                                                                            |
 | `RuleInterface` | Contract for individual validation rules.                                                                               |
+| `TypeValidationsTrait` | Composed into generated types to expose `_getFHIRValidationRules()`, `_getCombinedValidationRules()`, and `_getValidationErrors()`. |
 | Built-in rules  | `MinOccursRule`, `MaxOccursRule`, `ValueMinLengthRule`, `ValueMaxLengthRule`, `ValueOneOfRule`, `ValuePatternMatchRule` |
 
 ---
@@ -210,16 +213,22 @@ When `testsPath` is configured, the generator also produces PHPUnit test classes
 ```
 output/tests/Tests/DCarbone/PHPFHIRGenerated/
 ├── TestAutoloader.php
-├── Mock/                          ← Mock types for core tests
+├── Mock/                          ← shared mock types/traits used across generator-level tests
+│   ├── AbstractMockType.php
+│   ├── MockElementType.php
 │   ├── MockResourceType.php
-│   ├── MockContainedResourceType.php
+│   ├── MockVersion.php
 │   └── ...
-├── ConstantsTest.php              ← Core constant tests
-├── Encoding/                      ← Encoding config tests
-├── Client/                        ← Client config tests
+├── Client/                        ← Client + Config tests
+├── Encoding/                      ← SerializeConfig/UnserializeConfig/ResourceParser/XMLWriter tests
+├── Validation/                    ← Validator + validation rule tests
+│   └── Rules/
 └── Versions/
+    ├── MockVersionTest.php        ← generator-level version tests, not tied to one FHIR version
+    ├── VersionConfigTest.php
     └── R4/
-        ├── VersionConstantsTest.php
+        ├── ConstantsTest.php      ← per-version VersionConstants tests
+        ├── VersionTypeMapTest.php
         └── Types/
             ├── FHIRPatientTest.php
             └── ...

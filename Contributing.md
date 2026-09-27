@@ -173,9 +173,39 @@ concerns with different risk profiles and are never touched by the same pass.
 
 ---
 
+## Release Process
+
+Publishing to [`php-fhir-generated`](https://github.com/dcarbone/php-fhir-generated) is fully
+automated by `.github/workflows/publish-generated.yaml` — maintainers never generate and push that
+repository's content by hand. The workflow:
+
+1. **Triggers on `release: published`** — cutting a GitHub release on this repo (`php-fhir`) is the
+   only thing that starts a publish run.
+2. **Downloads every supported FHIR version's XSD sources** in parallel (`DSTU1` through `R5`; `R6`
+   ballot builds are not part of the automated release matrix yet).
+3. **Runs the generator** (`bin/generate.php --config bin/config.php`) against all of them in a
+   single tree.
+4. **Runs `composer rector:generated`** (fix mode, not dry-run) against the freshly generated
+   `output/src` and `output/tests` — see [Code Quality](#code-quality-rector-on-generated-output)
+   above. This is the only place Rector is allowed to actually rewrite files rather than just
+   report on them.
+5. **Syncs the result into a clone of `php-fhir-generated`**, replacing only `src/` and `tests/` (
+   the target repo's own `README.md`, `composer.json`, `LICENSE`, etc. are left untouched), then
+   commits with an SSH-signed commit and pushes to its `main` branch, retrying with a rebase if the
+   push is rejected by a concurrent run.
+6. **Mirrors the release** — creates a matching tag/release on `php-fhir-generated` with the same
+   name, notes, and pre-release flag as the triggering `php-fhir` release.
+
+The workflow has a repo-level `concurrency` group (`publish-generated`, `cancel-in-progress:
+false`) so two releases published in quick succession queue instead of racing each other's push —
+an in-flight publish is never cancelled, since that could leave `php-fhir-generated` mid-way
+through a commit/tag/release sequence.
+
+---
+
 ## Pull Request Guidelines
 
-1. Fork and branch from the latest release branch.
+1. Fork and branch from `main` — this is the actively developed branch and the target for all PRs.
 2. Keep changes focused — one feature or fix per PR.
 3. Add or update tests where applicable.
 4. Run the generator and generated-code tests for at least one FHIR version before submitting.
