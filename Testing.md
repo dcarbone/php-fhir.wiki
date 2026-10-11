@@ -89,6 +89,71 @@ When this variable is unset, server-dependent assertions are skipped.
 
 ---
 
+## Unserialization Benchmarks
+
+The `benchmarks/` directory contains a harness that measures unserialization time and memory (PHP peak, retained, and
+OS peak RSS) for each registered *strategy* (currently `decode` = SimpleXML/`json_decode` only, and `tree` = the current
+`ResourceParser` path) against large synthetic Bundles built from committed sample resources in
+`benchmarks/fixtures/<version>`.  Each measurement runs in an isolated process after a warm-up that loads every
+sample type, so class loading is not counted.
+
+```bash
+# Requires generated code for the version (see above)
+php benchmarks/run.php --version=STU3 --sizes=200,1000 --iterations=3
+
+# Compare against an earlier run
+php benchmarks/run.php --version=STU3 --save=/tmp/before.json
+php benchmarks/run.php --version=STU3 --compare=/tmp/before.json
+
+# Add a new strategy: register it in strategies() in benchmarks/lib.php, then:
+php benchmarks/run.php --list
+```
+
+**Regression tests.**  PHP-allocator memory is deterministic for a given PHP minor version, so the `Benchmarks` PHPUnit
+suite compares it against committed baselines in `benchmarks/baselines/<version>-php<major.minor>.json` and fails when
+peak or retained memory grows more than 5% (override with `PHPFHIR_BENCH_TOLERANCE`).  Improvements never fail.  Time is
+deliberately not asserted.
+
+```bash
+PHPFHIR_TEST_TARGET=STU3 vendor/bin/phpunit -c phpunit/Benchmarks.xml
+
+# Accept an intentional change (or lock in an improvement)
+php benchmarks/run.php --version=STU3 --sizes=200,1000 --iterations=3 --update-baseline
+```
+
+If no baseline exists for the current version / PHP minor, the test is skipped.
+
+**Trends.**  The `Benchmarks` GitHub workflow records every metric (including time) with
+[github-action-benchmark](https://github.com/benchmark-action/github-action-benchmark) on each push to `main` and
+comments on pull requests that regress more than 150% against the previous `main` result.
+
+**Versions.**  The harness supports every version from DSTU2 onward (DSTU2, STU3, R4, R4B, R5).  The `Benchmarks` workflow
+runs each on PHP 8.3.  It generates the code and runs `composer rector:generated` before measuring, so the benchmarks
+measure the same code that is released to `dcarbone/php-fhir-generated`.  Baselines currently exist for PHP 8.3 only;
+add other minors with `--update-baseline` on that PHP version.
+
+**Fixtures.**  Fixtures in `benchmarks/fixtures/<version>` are committed on purpose: a fixed input is what makes baselines
+comparable over time.  They are `<Name>.xml` / `<Name>.json` pairs, one per resource type, up to 100 KB each.  To
+(re)build them, point `--samples` at a directory of HL7 examples and export:
+
+```bash
+# Files named <Name>-v<release>.{xml,json} (DSTU2, STU3)
+php benchmarks/run.php --version=STU3 --samples=tmp/fhir_test_resources --export-fixtures
+
+# Official examples.zip contents (R4, R4B, R5): XML names carry "(id)" suffixes that do not pair with JSON,
+# so use --no-suffix; the JSON side is derived from the XML via the generated types
+php benchmarks/run.php --version=R5 --samples=tmp/ex/R5-xml --no-suffix --export-fixtures
+
+# Optional: cap per-sample size (default for export is 100000 bytes)
+php benchmarks/run.php --version=R5 --samples=tmp/ex/R5-xml --no-suffix --export-fixtures --max-sample-bytes=50000
+```
+
+Bundles in the examples are unwrapped into individual resources (nested Bundles are skipped), a sample available in only
+one format is converted to the other via the generated types, and one sample is kept per resource type.  Always
+regenerate the version's baseline after changing fixtures; the test compares input sizes and fails on drift.
+
+---
+
 ## Test Resource Downloads
 
 Some tests download real FHIR example bundles.  The download directory can be controlled via:
