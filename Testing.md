@@ -89,11 +89,12 @@ When this variable is unset, server-dependent assertions are skipped.
 
 ---
 
-## Unserialization Benchmarks
+## Serialization Benchmarks
 
-The `benchmarks/` directory contains a harness that measures unserialization time and memory (PHP peak, retained, and
-OS peak RSS) for each registered *strategy* (currently `decode` = SimpleXML/`json_decode` only, and `tree` = the current
-`ResourceParser` path) against large synthetic Bundles built from committed sample resources in
+The `benchmarks/` directory contains a harness that measures unserialization **and** serialization time and memory (PHP
+peak, retained, and OS peak RSS) for each registered *strategy*: `decode` (SimpleXML/`json_decode` only, a lower bound),
+`tree` (the current `ResourceParser` unserialization path) and `serialize` (`xmlSerialize()` / `json_encode()` of an
+already unserialized Bundle; building the Bundle is setup and is not measured).  Each runs against large synthetic Bundles built from committed sample resources in
 `benchmarks/fixtures/<version>`.  Each measurement runs in an isolated process after a warm-up that loads every
 sample type, so class loading is not counted.
 
