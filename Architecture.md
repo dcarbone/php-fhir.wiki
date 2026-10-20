@@ -115,6 +115,10 @@ Orchestrates the entire render pipeline.  `Builder::render()` calls, in order:
    resources, resource containers, XHTML).
 5. **`writeFHIRVersionTestClasses()`** — per-version test core files.
 6. **`writeFHIRVersionTypeTestClasses()`** — one test class per non-abstract FHIR type.
+7. **`renderProfiles()`** — optional; for versions with profile packages configured, reads the
+   implementation guide packages and writes the `Profiles` namespace (profile classes, package maps
+   and autoloaders). Built from `src/Profiles/` and `template/versions/profiles/`; see
+   [Profiles](./Profiles).
 
 ### `CoreFiles` / `CoreFile`
 
@@ -152,6 +156,7 @@ template/
 │   └── versions/               ← VersionConfig, VersionInterface, VersionTypeMapInterface
 ├── versions/
 │   ├── core/                   ← Per-version core (Version, VersionConstants, VersionTypeMap, …)
+│   ├── profiles/               ← Profile classes, maps and autoloaders
 │   └── types/                  ← Per-type class templates
 │       ├── class_default.php
 │       ├── class_primitive.php

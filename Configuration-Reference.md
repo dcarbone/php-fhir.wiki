@@ -70,6 +70,7 @@ Each entry in the `versions` array is either an associative array or a `VersionC
 | `schemaPath`    | `string`                            | **Yes**  | —              | Fully-qualified path to the directory containing the version's `.xsd` files. The generator does **not** recurse into sub-directories. |
 | `namespace`     | `string\|null`                      | No       | Same as `name` | Override the PHP sub-namespace for this version. Placed under `Versions\` within the library namespace.                               |
 | `defaultConfig` | `array\|VersionDefaultConfig\|null` | No       | `null`         | Default serialization / unserialization settings baked into the generated code. See below.                                            |
+| `profiles`      | `array\|VersionProfilesConfig\|null` | No       | `null`         | Profile packages to generate classes from. See [Profiles](./Profiles).                                                                |
 
 ### Default Config (`VersionDefaultConfig`)
 
@@ -86,6 +87,24 @@ The top-level keys are `unserializeConfig` and `serializeConfig`, each containin
 | `jsonDecodeMaxDepth` | `int`    | Maximum JSON nesting depth. Defaults to the PHP language default.                                                                                                 |
 | `jsonDecodeOpts`     | `int`    | Bitmask of [JSON decode options](https://www.php.net/manual/en/json.constants.php). Mutually exclusive with `jsonDecodeOptMask`.                                  |
 | `jsonDecodeOptMask`  | `string` | String representation of JSON option constants. Mutually exclusive with `jsonDecodeOpts`.                                                                         |
+
+#### Profile Resolution Options
+
+Only meaningful when [profile classes](./Profiles) have been generated.  Resolution only happens when parsing through
+`ResourceParser` (including resources contained in a `Bundle`, etc.); calling `FHIRPatient::jsonUnserialize()` directly
+always produces the type you called it on.
+
+In configuration arrays the values below are strings.  On the generated `UnserializeConfig` they are also accepted as,
+and always read back as, the matching enums: `ProfileResolutionEnum`, `OnUnknownProfileEnum`, `OnAmbiguousProfileEnum`,
+`OnProfileVersionMismatchEnum` and `OnProfileViolationEnum`.
+
+| Key                        | Values (default first)                              | Description                                                                                                                   |
+|----------------------------|-----------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
+| `profileResolution`        | `off`, `auto`                                       | `auto` unserializes a resource into a generated profile class based on its `meta.profile` values.                              |
+| `onUnknownProfile`         | `fallback`, `exception`                             | A declared profile has no generated class, or constrains a different type: ignore it, or throw.                                |
+| `onAmbiguousProfile`       | `firstDeclared`, `fallback`, `exception`            | Several declared profiles match and none refines all the others: use the first declared, use the base type, or throw.          |
+| `onProfileVersionMismatch` | `ignoreVersion`, `fallback`, `exception`            | A declared `url\|version` differs from the generated profile's version: ignore the version, ignore the profile, or throw.      |
+| `onProfileViolation`       | `keep`, `fallback`, `exception`                     | The resource violates the profile's constraints: keep the profile type, use the base type, or throw.                           |
 
 #### Serialization Options
 

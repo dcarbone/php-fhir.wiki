@@ -38,6 +38,7 @@ output/src/DCarbone/PHPFHIRGenerated/
 │   ├── ResourceTypeInterface.php
 │   ├── ContainedTypeInterface.php
 │   ├── CommentContainerInterface.php
+│   ├── ProfileTypeInterface.php
 │   ├── ...Trait.php
 │   └── ...
 ├── Validation/                    ← validation framework
@@ -59,10 +60,19 @@ output/src/DCarbone/PHPFHIRGenerated/
     │   ├── VersionResourceTypeEnum.php
     │   ├── VersionContainedTypeInterface.php
     │   ├── VersionResourceTypeInterface.php
-    │   └── Types/
-    │       ├── FHIRPatient.php
-    │       ├── FHIRObservation.php
-    │       └── ... (hundreds of type classes)
+    │   ├── Types/
+    │   │   ├── FHIRPatient.php
+    │   │   ├── FHIRObservation.php
+    │   │   └── ... (hundreds of type classes)
+    │   └── Profiles/              ← only when profile packages are configured, see Profiles
+    │       ├── ProfileMap.php
+    │       ├── ProfileAutoloader.php
+    │       ├── PackageMapInterface.php
+    │       ├── PackageAutoloaderInterface.php
+    │       └── USCore/            ← one namespace per package
+    │           ├── PackageMap.php
+    │           ├── PackageAutoloader.php
+    │           └── FHIRResource/FHIRDomainResource/USCorePatientProfile.php
     └── R5/
         └── ... (same structure)
 ```
@@ -121,6 +131,7 @@ Every generated FHIR type implements one or more of these interfaces:
 | `ResourceContainerTypeInterface`  | The polymorphic "contained resource" wrapper.                     |
 | `ResourceIDTypeInterface`         | A type that serves as a resource ID.                              |
 | `CommentContainerInterface`       | Supports XML comment preservation.                                |
+| `ProfileTypeInterface`            | A generated profile class (see [Profiles](./Profiles)).           |
 
 Shared traits (`ValueContainerTrait`, `CommentContainerTrait`, `SourceXMLNamespaceTrait`) provide
 default implementations.
@@ -132,7 +143,9 @@ default implementations.
 | `Validator`     | Runs a set of rules against a type instance.                                                                            |
 | `RuleInterface` | Contract for individual validation rules.                                                                               |
 | `TypeValidationsTrait` | Composed into generated types to expose `_getFHIRValidationRules()`, `_getCombinedValidationRules()`, and `_getValidationErrors()`. |
-| Built-in rules  | `MinOccursRule`, `MaxOccursRule`, `ValueMinLengthRule`, `ValueMaxLengthRule`, `ValueOneOfRule`, `ValuePatternMatchRule` |
+| `PathResolver` | Resolves dotted rule keys (`contact.relationship`, `deceased[x]`) to concrete parent instances and values. |
+| `ValueMatcher` | Exact (fixed) and subset (pattern, slice) matching of values against profile definitions. |
+| Built-in rules  | `MinOccursRule`, `MaxOccursRule`, `ValueMinLengthRule`, `ValueMaxLengthRule`, `ValueOneOfRule`, `ValuePatternMatchRule`, `FixedValueRule`, `PatternValueRule`, `SliceOccursRule`, `ChoiceOccursRule`, `CodeBindingRule` |
 
 ---
 
@@ -176,6 +189,9 @@ generation date.
 
 Maps FHIR type names (strings) to their PHP class names.  Used by `ResourceParser` to resolve
 `resourceType` → class during unserialization.
+
+When [profile classes](./Profiles) are generated, `ResourceParser` also asks the type map to resolve a resource's
+`meta.profile` to a profile class (see the `profileResolution` unserialize option).
 
 ### VersionClient
 

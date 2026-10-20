@@ -26,6 +26,7 @@ pre-built package:
 | [CLI Usage](./CLI-Usage)                             | Running the generator from the command line                   |
 | [Configuration Reference](./Configuration-Reference) | All `Config` and `VersionConfig` options                      |
 | [Architecture](./Architecture)                       | How the generator pipeline works internally                   |
+| [Profiles](./Profiles)                               | Generating classes for FHIR profiles such as US Core          |
 | [Generated Code](./Generated-Code)                   | Understanding the output: namespaces, types, client, encoding |
 | [Testing](./Testing)                                 | Running tests on the generator and on generated code          |
 | [Contributing](./Contributing)                       | Developer workflow and code-style notes                       |

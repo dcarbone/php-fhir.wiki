@@ -61,6 +61,11 @@ unzip R5.zip -d R5
 
 ---
 
+## Profiles (optional)
+
+To also generate classes for profiles such as [US Core](https://hl7.org/fhir/us/core/), add a `profiles` key to the
+version and point it at local implementation guide packages. See [Profiles](./Profiles).
+
 ## Installation
 
 ### Option A — Standalone (clone the repo)

@@ -23,6 +23,10 @@ code for **all** configured versions (both core library files and per-version ty
 | `--onlyCore`         | Generate only the shared core classes (interfaces, traits, enums, client, encoding, etc.). Mutually exclusive with `--onlyLibrary`. | `./bin/generate.sh --onlyCore`             |
 | `--onlyLibrary`      | Generate only per-version library classes (types, type maps, etc.). Mutually exclusive with `--onlyCore`.                           | `./bin/generate.sh --onlyLibrary`          |
 | `--logLevel <level>` | Set log verbosity. Accepts any PSR-3 level (`debug`, `info`, `warning`, `error`, …). Default: `warning`.                            | `./bin/generate.sh --logLevel debug`       |
+| `--profiles`         | Require profile class generation for the selected versions; fails if none have profile packages configured. See [Profiles](./Profiles). | `./bin/generate.sh --profiles`             |
+| `--noProfiles`       | Skip profile class generation even if configured. Mutually exclusive with the other profile flags.                                  | `./bin/generate.sh --noProfiles`           |
+| `--onlyProfiles`     | Generate only profile classes. Mutually exclusive with `--onlyCore` and `--onlyLibrary`.                                            | `./bin/generate.sh --onlyProfiles --versions R4` |
+| `--profilePackages <list>` | Comma-separated profile package names to limit profile generation to.                                                         | `./bin/generate.sh --profilePackages hl7.fhir.us.core` |
 
 Flags accept both `--flag value` and `--flag=value` syntax.
 
