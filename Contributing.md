@@ -122,7 +122,7 @@ PHPFHIR_TEST_TARGET=Core vendor/bin/phpunit -c phpunit/Core.xml
 
 [Rector](https://github.com/rectorphp/rector) runs as a **final cleanup pass over generated code**
 (`output/src`, `output/tests`) — never over the generator's own source. Its config lives at
-`rector-generated.php` in the repo root, and is invoked via Composer scripts:
+`rector/generated.php`, and is invoked via Composer scripts:
 
 ```bash
 # Apply fixes in place (used before committing/publishing generated output)
@@ -141,7 +141,7 @@ composer rector:generated:dry-run
 
 ### Why the ruleset is deliberately small
 
-`rector-generated.php` uses a hand-picked, provably-safe subset of rules rather than a broad preset
+`rector/generated.php` uses a hand-picked, provably-safe subset of rules rather than a broad preset
 like Rector's full `DEAD_CODE` set. Rules that rely on inferred types (including from docblocks) can
 be dangerous against generated code — enabling the full set once surfaced a real bug where an
 incorrect `@return true` docblock caused Rector to delete a genuinely conditional call site, a
@@ -166,7 +166,7 @@ evaluated individually before being enabled:
 
 ### Scope
 
-`rector-generated.php` restricts itself to `output/src` and `output/tests` via `paths()`, and
+`rector/generated.php` restricts itself to `output/src` and `output/tests` via `paths()`, and
 explicitly `skip()`s the generator's own `src/`, `bin/`, `tests/`, and `template/` directories as a
 defense-in-depth measure — the generator's hand-written code and the code it produces are separate
 concerns with different risk profiles and are never touched by the same pass.
@@ -182,7 +182,8 @@ repository's content by hand. The workflow:
 1. **Triggers on `release: published`** — cutting a GitHub release on this repo (`php-fhir`) is the
    only thing that starts a publish run.
 2. **Downloads every supported FHIR version's XSD sources** in parallel (`DSTU1` through `R5`; `R6`
-   ballot builds are not part of the automated release matrix yet).
+   ballot builds are not part of the automated release matrix yet), along with the configured
+   implementation guide packages needed by the default profile configuration.
 3. **Runs the generator** (`bin/generate.php --config bin/config.php`) against all of them in a
    single tree.
 4. **Runs `composer rector:generated`** (fix mode, not dry-run) against the freshly generated
@@ -221,4 +222,3 @@ By contributing you agree that your contributions will be licensed under the sam
 ---
 
 **← Back to [Home](./Home)**
-

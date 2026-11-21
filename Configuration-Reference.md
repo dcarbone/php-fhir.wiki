@@ -14,12 +14,13 @@ A `Config` can be created either via its constructor or from a plain PHP array w
 
 | Key                       | Type                      | Required | Default                                                                                                                    | Description                                                                                                                     |
 |---------------------------|---------------------------|----------|----------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|
-| `libraryPath`             | `string`                  | **Yes**  | —                                                                                                                          | Absolute or relative path for generated library source code. Must be writable.                                                  |
+| `libraryPath`             | `string`                  | **Yes**  | —                                                                                                                          | Existing readable and writable directory for generated library source code; absolute or relative.                              |
 | `versions`                | `iterable`                | **Yes**  | —                                                                                                                          | Array of version configurations (associative arrays or `VersionConfig` instances).                                              |
 | `libraryNamespacePrefix`  | `string`                  | No       | `DCarbone\PHPFHIRGenerated`                                                                                                | Root PHP namespace for all generated code.                                                                                      |
 | `librarySchemaLibxmlOpts` | `int`                     | No       | `LIBXML_NONET \| LIBXML_BIGLINES \| LIBXML_PARSEHUGE \| LIBXML_HTML_NOIMPLIED \| LIBXML_HTML_NODEFDTD \| LIBXML_NOXMLDECL` | Bitmask of [libxml options](https://www.php.net/manual/en/libxml.constants.php) used when parsing version schema `.xsd` files.  |
-| `testsPath`               | `string\|null`            | No       | `null`                                                                                                                     | Output directory for generated test classes. Omit or set to `null` to skip test generation.                                     |
-| `testsNamespacePrefix`    | `string`                  | No       | `Tests`                                                                                                                    | Namespace prefix for generated tests. The library namespace is appended automatically (e.g. `Tests\DCarbone\PHPFHIRGenerated`). |
+| `testsPath`               | `string\|null`            | No       | `null`                                                                                                                     | Existing readable and writable directory for generated tests. Omit or set to `null` to skip both core and version tests.         |
+| `testsNamespacePrefix`    | `string`                  | No       | `Tests`                                                                                                                    | Namespace prefix for generated tests. The library namespace is appended automatically (e.g. `Tests\DCarbone\PHPFHIRGenerated`). This is the canonical array key; `testNamespacePrefix` is also accepted as a legacy alias. The direct constructor parameter is singular. |
+| `translationPackages`     | `iterable<array\|TranslationPackageConfig>` | No | `[]` | Local FHIR NPM packages containing ConceptMaps and xver definitions for beta translation. Separate from profile packages; entries declare `sourceVersion`, `targetVersion`, and `source`. |
 | `logger`                  | `Psr\Log\LoggerInterface` | No       | `NullLogger`                                                                                                               | PSR-3 logger instance. Omit to silence all output.                                                                              |
 
 ### Constructor Example
@@ -58,6 +59,34 @@ $config = Config::fromArray([
 ]);
 ```
 
+### Translation Packages (`Config\TranslationPackageConfig`)
+
+| Key | Meaning |
+|---|---|
+| `sourceVersion` | Source `VersionConfig::name`, such as `R5`. |
+| `targetVersion` | Different target `VersionConfig::name`, such as `R4`. |
+| `source` | Readable local FHIR NPM package directory or `.tgz` archive containing `package.json`. |
+
+Use `new TranslationPackageConfig(...)` in the `Config` constructor's `translationPackages`
+list, or these same keys in a `Config::fromArray()` entry. The generator does not download
+packages. `.tgz` sources require `phar` and `zlib`.
+
+A package is embedded only when both versions are selected. It contributes code mappings and
+extension definitions only in its declared direction, but a non-adjacent pair gets direct hop maps
+in both directions. Those direct maps take precedence over intermediate-version chaining.
+Restoring an extension on the reverse hop uses the original package; it does not invert code maps.
+See [Cross-Version Translation](./Cross-Version-Translation#configure-local-xver-packages)
+for a complete configuration and round-trip example.
+
+### Generation Flags
+
+`Builder::render(testFiles: false)` suppresses both core and version tests even when `testsPath`
+is configured. With no `testsPath`, tests are skipped regardless of that flag. Existing generated
+test files are not deleted.
+
+`coreFiles: false` also skips translation-map and registry generation. Regenerate shared core
+and maps whenever the selected versions or translation packages change.
+
 ---
 
 ## Version Options (`VersionConfig`)
@@ -70,7 +99,7 @@ Each entry in the `versions` array is either an associative array or a `VersionC
 | `schemaPath`    | `string`                            | **Yes**  | —              | Fully-qualified path to the directory containing the version's `.xsd` files. The generator does **not** recurse into sub-directories. |
 | `namespace`     | `string\|null`                      | No       | Same as `name` | Override the PHP sub-namespace for this version. Placed under `Versions\` within the library namespace.                               |
 | `defaultConfig` | `array\|VersionDefaultConfig\|null` | No       | `null`         | Default serialization / unserialization settings baked into the generated code. See below.                                            |
-| `profiles`      | `array\|VersionProfilesConfig\|null` | No       | `null`         | Profile packages to generate classes from. See [Profiles](./Profiles).                                                                |
+| `profiles`      | `array\|VersionProfilesConfig\|null` | No       | `null`         | Profile packages to generate classes from. This is the array key; the direct `VersionConfig` constructor parameter is `profilesConfig`. See [Profiles](./Profiles). |
 
 ### Default Config (`VersionDefaultConfig`)
 
@@ -137,4 +166,3 @@ new VersionConfig(
 ---
 
 **Next:** [Architecture →](./Architecture)
-

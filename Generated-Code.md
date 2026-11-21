@@ -33,6 +33,7 @@ output/src/DCarbone/PHPFHIRGenerated/
 │   └── *Trait.php
 ├── Types/                         ← shared type interfaces & traits
 │   ├── TypeInterface.php
+│   ├── LeafTypeInterface.php
 │   ├── PrimitiveTypeInterface.php
 │   ├── ElementTypeInterface.php
 │   ├── ResourceTypeInterface.php
@@ -40,6 +41,17 @@ output/src/DCarbone/PHPFHIRGenerated/
 │   ├── CommentContainerInterface.php
 │   ├── ProfileTypeInterface.php
 │   ├── ...Trait.php
+│   └── ...
+├── Translation/                   ← beta cross-version translation
+│   ├── Translator.php
+│   ├── TypeTranslatorInterface.php
+│   ├── TranslationConfig.php
+│   ├── TranslationContext.php
+│   ├── TranslationResult.php
+│   ├── HopMapRegistry.php
+│   ├── Maps/
+│   │   ├── HopMap_R4ToR5.php
+│   │   └── HopMap_R5ToR4.php
 │   └── ...
 ├── Validation/                    ← validation framework
 │   ├── Validator.php
@@ -94,11 +106,34 @@ A minimal FHIR REST client built on `ext-curl`.  Key classes:
 | Class                  | Purpose                                            |
 |------------------------|----------------------------------------------------|
 | `Client`               | Sends HTTP requests to a FHIR server.              |
-| `Config`               | Client configuration (base URL, auth, timeouts).   |
+| `Config`               | Client base URL, query defaults, format, and cURL options. |
 | `Request` / `Response` | Value objects wrapping HTTP request/response data. |
 | `ResponseHeaders`      | Parsed HTTP response headers.                      |
 | `HTTPMethodEnum`       | `GET`, `POST`, `PUT`, `DELETE`, etc.               |
 | `SortDirectionEnum`    | `ASC` / `DESC` for search sorting.                 |
+
+A version-specific client combines the shared HTTP client with that version's `Version` object:
+
+```php
+require __DIR__ . '/vendor/autoload.php';
+
+use DCarbone\PHPFHIRGenerated\Client\Client;
+use DCarbone\PHPFHIRGenerated\Client\Config as ClientConfig;
+use DCarbone\PHPFHIRGenerated\Encoding\SerializeFormatEnum;
+use DCarbone\PHPFHIRGenerated\Versions\R4\Version;
+use DCarbone\PHPFHIRGenerated\Versions\R4\VersionClient;
+
+$version = new Version();
+$httpClient = new Client(new ClientConfig(
+    address: 'https://fhir.example.org',
+    defaultFormat: SerializeFormatEnum::JSON,
+));
+$client = new VersionClient($httpClient, $version);
+$patient = $client->readOnePatient('123');
+```
+
+The shared client defaults to XML; the example configures JSON. Replace the example base URL with
+your FHIR server's base URL.
 
 ### Encoding
 
@@ -122,6 +157,7 @@ Every generated FHIR type implements one or more of these interfaces:
 | Interface                         | Meaning                                                           |
 |-----------------------------------|-------------------------------------------------------------------|
 | `TypeInterface`                   | Root interface for all types.                                     |
+| `LeafTypeInterface`               | Marker for primitives and XHTML, whose values are copied directly during translation. |
 | `PrimitiveTypeInterface`          | Wraps a PHP scalar value (string, int, bool, float).              |
 | `ElementTypeInterface`            | A FHIR Element (complex type with properties).                    |
 | `PrimitiveContainerTypeInterface` | An Element whose primary purpose is to carry a primitive `value`. |
@@ -135,6 +171,31 @@ Every generated FHIR type implements one or more of these interfaces:
 
 Shared traits (`ValueContainerTrait`, `CommentContainerTrait`, `SourceXMLNamespaceTrait`) provide
 default implementations.
+
+### Translation
+
+The shared core includes a beta `Translation` API for converting resources between generated
+FHIR versions. Generate the core, versions, and hop maps together; older generated packages may
+not contain the current API.
+
+| Entity | Role |
+|---|---|
+| `Translator` / `TypeTranslatorInterface` | Public facade and per-hop, per-type customization contract. |
+| `TranslationConfig` / `OnUnmappableFieldEnum` | Choose `EXTENSION` (default), `THROW`, or `DROP`. |
+| `TranslationResult` / `TranslationNotice` | Translated resource and collected notices about dropped values. |
+| `FieldMetadataFactoryInterface` / `FieldMetadataFactory` | Replace or decorate the default reflection-based field discovery. |
+| `VersionRegistry` / `HopMapRegistry` | Resolve generated versions and the available direct maps. |
+| `GenericTypeTranslator` / `CodingCodeMapper` / `CodeMapResult` | Default field copying and typed Coding-map resolution; a custom translator can wrap the generic translator. |
+| `XverExtensionEmitter` / `XverExtensionUnfolder` | Preserve supported missing fields with official extensions and restore compatible values on the reverse hop. |
+
+Local top-level `translationPackages` contribute directional ConceptMaps and xver definitions;
+profile package configuration alone does not enable them. Unfolding uses the original emitting
+direction's package and runs under every policy. Primitive containers are still traversed so their
+nested metadata is handled; only primitive values and XHTML are leaves.
+
+Translation can lose data and does not perform target validation or profile migration. See
+[Cross-Version Translation](./Cross-Version-Translation) for package setup, round-trip and
+code-mapping examples, notices, and limitations.
 
 ### Validation
 
@@ -176,9 +237,10 @@ Key constants and methods:
 | `isFHIRPreRelease()`       | `bool`         | `true` when `FHIR_PRE_RELEASE` is not `null`.                                    |
 | `getFHIRGenerationDate()`  | `string`       | Returns `FHIR_GENERATION_DATE`.                                                  |
 
-The `FHIRVersion` value object (shared across all versions) mirrors the same API and additionally
-exposes the `R6_MIN_VERSION_INTEGER` constant alongside the existing `DSTU2_MIN_VERSION_INTEGER`
-through `R5_MIN_VERSION_INTEGER` constants for use in version-range comparisons.
+The shared `FHIRVersion` value object exposes `getName()`, the semantic/short version, version
+integer, and prerelease getters. The generation date belongs to the per-version `Version` class.
+`FHIRVersion` also exposes `R6_MIN_VERSION_INTEGER` alongside the existing
+`DSTU2_MIN_VERSION_INTEGER` through `R5_MIN_VERSION_INTEGER` constants for release comparisons.
 
 ### VersionConstants
 
@@ -213,12 +275,42 @@ Each FHIR type becomes a PHP class under `Versions\<Name>\Types\`.  Type classes
 | **XHTML**                                              | `class_xhtml.php`              | Special handling for the narrative `div` element.                                       |
 | **Default** (Element, Resource, BackboneElement, etc.) | `class_default.php`            | Standard class with typed properties, getters, setters, and JSON/XML (de)serialization. |
 
-Every type class supports:
+Generated type classes support:
 
-* Construction from an associative array.
+* Construction using typed constructor arguments (named arguments are convenient for optional fields).
 * `jsonSerialize()` (implements `\JsonSerializable`).
 * `xmlSerialize()` / static `xmlUnserialize()`.
 * Validation via the shared `Validator`.
+
+### Parse, validate, and serialize a resource
+
+The generated `ResourceParser` uses a version's type map to select the concrete resource class from
+the JSON `resourceType` field. Composer's autoloader is sufficient for the pre-generated package:
+
+```php
+<?php declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use DCarbone\PHPFHIRGenerated\Encoding\ResourceParser;
+use DCarbone\PHPFHIRGenerated\Versions\R4\Types\FHIRResource\FHIRDomainResource\FHIRPatient;
+use DCarbone\PHPFHIRGenerated\Versions\R4\Version;
+
+$version = new Version();
+$json = '{"resourceType":"Patient","name":[{"family":"Example"}]}';
+$resource = ResourceParser::parse($version, $json);
+
+if (!$resource instanceof FHIRPatient) {
+    throw new \UnexpectedValueException('Expected an R4 Patient resource.');
+}
+
+$errors = $resource->_getValidationErrors();
+if ([] !== $errors) {
+    throw new \DomainException('Patient did not pass generated validation.');
+}
+
+echo json_encode($resource, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR), PHP_EOL;
+```
 
 ---
 
@@ -255,4 +347,3 @@ See [Testing](./Testing) for how to run them.
 ---
 
 **Next:** [Testing →](./Testing)
-

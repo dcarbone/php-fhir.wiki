@@ -27,6 +27,9 @@ PHP files.
     └──► output/src   output/tests
 ```
 
+After writing version classes, shared-core generation also writes cross-version hop maps and
+their registry. Those maps use the selected version definitions and optional local xver packages.
+
 > **Note:** the diagram above covers `Builder`'s own rendering pipeline. A separate, optional
 > post-processing step — running [Rector](https://github.com/rectorphp/rector) against
 > `output/src`/`output/tests` to prune leftover unused imports and apply safe modernizations — can
@@ -40,13 +43,14 @@ PHP files.
 
 _Namespace: `DCarbone\PHPFHIR\Config`_
 
-Holds all generation-time settings: output paths, namespace prefix, libxml options, and the list of
-`Version` objects.  Created by the user (or via `Config::fromArray()`), then handed to `Builder`.
+Holds all generation-time settings: output paths, namespace prefix, libxml options, configured
+versions, and optional translation packages. Created by the user (or via `Config::fromArray()`),
+then handed to `Builder`.
 
 ### `Config\VersionConfig`
 
-Pure data object carrying per-version settings (`name`, `schemaPath`, `namespace`,
-`defaultConfig`).  `Config` wraps each one inside a full `Version` at construction time.
+Per-version settings (`name`, `schemaPath`, `namespace`, `defaultConfig`, and optional profile
+packages). `Config` wraps each one inside a full `Version` at construction time.
 
 ### `Version`
 
@@ -107,18 +111,39 @@ _Namespace: `DCarbone\PHPFHIR\Builder`_
 Orchestrates the entire render pipeline.  `Builder::render()` calls, in order:
 
 1. **`writeLibraryCoreEntities()`** — shared interfaces, traits, enums, the FHIR client, encoding
-   helpers, and validation framework.
-2. **`writeLibraryTestClasses()`** — shared test mock classes and core tests.
+   helpers, validation framework, and translation engine/selected-version registry.
+2. **`writeLibraryTestClasses()`** — shared test mock classes and core tests, when tests are enabled.
 3. **`writeFHIRVersionCoreEntities()`** — per-version `Version`, `VersionConstants`,
    `VersionTypeMap`, `VersionClient`, enums, and interfaces.
 4. **`writeFHIRVersionTypeClasses()`** — one PHP class per FHIR type (primitives, elements,
    resources, resource containers, XHTML).
-5. **`writeFHIRVersionTestClasses()`** — per-version test core files.
-6. **`writeFHIRVersionTypeTestClasses()`** — one test class per non-abstract FHIR type.
-7. **`renderProfiles()`** — optional; for versions with profile packages configured, reads the
+5. **`writeLibraryTranslationMaps()`** — schema-diff maps for adjacent selected versions, plus
+   direct two-way maps for configured non-adjacent xver package pairs. Rewrites the hop-map registry
+   and standalone autoloader with their paths.
+6. **`writeFHIRVersionTestClasses()`** — per-version test core files, when tests are enabled.
+7. **`writeFHIRVersionTypeTestClasses()`** — one test class per non-abstract FHIR type, when tests are enabled.
+8. **`renderProfiles()`** — optional; for versions with profile packages configured, reads the
    implementation guide packages and writes the `Profiles` namespace (profile classes, package maps
    and autoloaders). Built from `src/Profiles/` and `template/versions/profiles/`; see
    [Profiles](./Profiles).
+
+`coreFiles: false` skips shared code, shared tests, and translation-map generation. Test generation
+also requires a configured `testsPath`; `testFiles: false` suppresses both core and version tests.
+Skipping generation does not delete previously generated files.
+
+### Translation package readers and hop maps
+
+`Config\TranslationPackageConfig` specifies a local package's source, source-version name, and
+target-version name. `Translation\TranslationPackageReader` and `Translation\XverExtensionReader`
+read ConceptMaps and extension StructureDefinitions into typed `CodeMapDefinition` and
+`XverExtensionDefinition` objects. `Translation\HopMapBuilder` produces an immutable
+`HopMapDefinition` with removed types, code maps, and xver definitions for rendering.
+Code maps preserve source and target code-system versions separately from the FHIR release
+names. Their merge identity includes both systems and both code-system versions.
+
+These are generator-side objects. The generated runtime consumes `CodeMap` and `XverExtension`
+objects embedded in hop maps; it does not read package archives. See
+[Cross-Version Translation](./Cross-Version-Translation) for directionality and routing.
 
 ### `CoreFiles` / `CoreFile`
 
@@ -135,7 +160,8 @@ namespace, and wraps them in `CoreFile` objects.  Each `CoreFile` knows:
 
 Static methods that `require` a template file and return the rendered PHP string.  Templates are
 plain PHP files that `return` a string; they receive contextual variables (`$config`, `$version`,
-`$type`, `$coreFile`) via `extract()`.
+`$type`, `$coreFile`) via `extract()`. Each template documents its supplied variables with
+top-level `@var` PHPDocs; the input set depends on the template family.
 
 ---
 
@@ -151,9 +177,11 @@ template/
 │   ├── class_fhir_version.php
 │   ├── client/                 ← FHIR REST client
 │   ├── encoding/               ← (Un)serialize config, XML writer, resource parser
+│   ├── translation/            ← Translation engine, code mapper, xver emitter/unfolder
 │   ├── types/                  ← Core interfaces & traits (TypeInterface, etc.)
 │   ├── validation/             ← Validator, rules, traits
 │   └── versions/               ← VersionConfig, VersionInterface, VersionTypeMapInterface
+├── translation/                ← Per-hop map template
 ├── versions/
 │   ├── core/                   ← Per-version core (Version, VersionConstants, VersionTypeMap, …)
 │   ├── profiles/               ← Profile classes, maps and autoloaders
@@ -201,4 +229,3 @@ These enums drive decisions during type decoration and rendering:
 ---
 
 **Next:** [Generated Code →](./Generated-Code)
-

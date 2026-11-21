@@ -31,8 +31,9 @@ The full list of official releases is at [hl7.org/fhir/history.html](http://hl7.
 > `->isPreRelease()`, and in the *generated output* via the per-version `Version` class's
 > `Version::getFHIRPreRelease()` / `Version::isFHIRPreRelease()` (see
 > [Generated Code](https://github.com/dcarbone/php-fhir/wiki/Generated-Code)). All Semver range
-> checks use only the base `vX.Y.Z` portion, so `isR6()` returns `true` for ballot builds as
-> expected in both places.
+> checks use only the base `vX.Y.Z` portion, so generator-side `SourceMetadata::isR6()` recognizes
+> R6 ballot builds. Generated code exposes version-integer and prerelease getters rather than
+> `isR6()` convenience methods.
 
 You can generate code for as many versions as you like in a single run.
 
@@ -57,6 +58,7 @@ curl -Lo R4.zip https://hl7.org/fhir/R4/fhir-codegen-xsd.zip
 curl -Lo R5.zip https://hl7.org/fhir/R5/fhir-codegen-xsd.zip
 unzip R4.zip -d R4
 unzip R5.zip -d R5
+cd ..
 ```
 
 ---
@@ -94,6 +96,12 @@ call `render()`.
 
 ## Minimal Generation Script
 
+Create the output directories beside your script before constructing `Config`:
+
+```bash
+mkdir -p generated/src generated/tests
+```
+
 ```php
 <?php declare(strict_types=1);
 
@@ -123,7 +131,10 @@ organised under the configured namespace (default: `DCarbone\PHPFHIRGenerated`).
 
 For the full list of configuration options, see [Configuration Reference](./Configuration-Reference).
 
+Generating multiple versions also creates the shared translation API and their hop maps. Local
+HL7 packages can add directional code mappings and supported xver field preservation; see
+[Cross-Version Translation](./Cross-Version-Translation) for beta usage and examples.
+
 ---
 
 **Next:** [CLI Usage →](./CLI-Usage)
-

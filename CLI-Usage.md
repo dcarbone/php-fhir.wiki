@@ -10,8 +10,9 @@ invocation.
 ./bin/generate.sh
 ```
 
-By default, the script looks for a configuration file at `bin/config.php`.  If found, it generates
-code for **all** configured versions (both core library files and per-version type classes + tests).
+By default, the script looks for a configuration file at `bin/config.php`. If found, it generates
+the shared core, all configured versions, configured profile classes, and tests when `testsPath` is
+set.
 
 ## Flags
 
@@ -20,8 +21,8 @@ code for **all** configured versions (both core library files and per-version ty
 | `--help`             | Print help text and exit.                                                                                                           | `./bin/generate.sh --help`                 |
 | `--config <path>`    | Path to configuration file. Overrides env and default.                                                                              | `./bin/generate.sh --config my-config.php` |
 | `--versions <list>`  | Comma-separated list of version names to generate. Others are skipped.                                                              | `./bin/generate.sh --versions STU3,R4`     |
-| `--onlyCore`         | Generate only the shared core classes (interfaces, traits, enums, client, encoding, etc.). Mutually exclusive with `--onlyLibrary`. | `./bin/generate.sh --onlyCore`             |
-| `--onlyLibrary`      | Generate only per-version library classes (types, type maps, etc.). Mutually exclusive with `--onlyCore`.                           | `./bin/generate.sh --onlyLibrary`          |
+| `--onlyCore`         | Generate only the shared core classes (interfaces, traits, enums, client, encoding, etc.); profiles and version classes are skipped. Mutually exclusive with `--onlyLibrary`. | `./bin/generate.sh --onlyCore`             |
+| `--onlyLibrary`      | Generate per-version library classes (types, type maps, etc.); configured profiles are also generated unless `--noProfiles` is used. Mutually exclusive with `--onlyCore`. | `./bin/generate.sh --onlyLibrary`          |
 | `--logLevel <level>` | Set log verbosity. Accepts any PSR-3 level (`debug`, `info`, `warning`, `error`, …). Default: `warning`.                            | `./bin/generate.sh --logLevel debug`       |
 | `--profiles`         | Require profile class generation for the selected versions; fails if none have profile packages configured. See [Profiles](./Profiles). | `./bin/generate.sh --profiles`             |
 | `--noProfiles`       | Skip profile class generation even if configured. Mutually exclusive with the other profile flags.                                  | `./bin/generate.sh --noProfiles`           |
@@ -29,6 +30,10 @@ code for **all** configured versions (both core library files and per-version ty
 | `--profilePackages <list>` | Comma-separated profile package names to limit profile generation to.                                                         | `./bin/generate.sh --profilePackages hl7.fhir.us.core` |
 
 Flags accept both `--flag value` and `--flag=value` syntax.
+
+When changing the selected versions or top-level `translationPackages`, regenerate shared core
+and version code together. `--onlyLibrary` does not refresh the translation registries or hop maps;
+`--onlyCore` has no selected version types from which to build them.
 
 ## Configuration File Discovery
 
@@ -44,7 +49,8 @@ config, then exits.
 ## Default Configuration File
 
 The built-in `bin/config.php` generates all six supported FHIR versions using schemas from the
-`input/` directory and writes output to `output/`:
+`input/` directory and writes output to `output/`. It also configures R4 profile packages; the
+excerpt below shows the version list, while the [Profiles](./Profiles) page covers that configuration:
 
 ```php
 return [
@@ -62,6 +68,10 @@ return [
     ],
 ];
 ```
+
+The default xver profile dependency does not enable code mapping or xver emission at runtime.
+Configure top-level `translationPackages` separately; see
+[Cross-Version Translation](./Cross-Version-Translation#configure-local-xver-packages).
 
 ## Logging
 
@@ -97,4 +107,3 @@ Generate R4 and R5 using a custom config:
 ---
 
 **Next:** [Configuration Reference →](./Configuration-Reference)
-
